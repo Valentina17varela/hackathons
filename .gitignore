@@ -1,0 +1,34 @@
+# Submission artifacts (kept out of version control per SUBMISSION.md)
+/log.txt
+/code.zip
+/output.csv
+/chat_transcript.zip
+/agent-trace*
+/submission-stage/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+
+# Local caches / editor / OS
+.cache/
+cache/
+.DS_Store
+.idea/
+.vscode/
+*.swp
