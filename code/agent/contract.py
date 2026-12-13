@@ -76,17 +76,30 @@ def build_row(request, placements, allocation):
                     else None
                 ),
                 "unit": primary_unit,
-                "status": placement["outcome"]["status"],
+                # D11 modes carry their own projected primary status
+                "status": placement.get(
+                    "primary_status", placement["outcome"]["status"]
+                ),
             },
             "secondary": {
                 "name": request["secondary_metric"],
-                "value": (
-                    _json_number(metrics.display(placement["secondary"]["value"]))
-                    if placement["secondary"]["value"] is not None
-                    else None
-                ),
+                "value": _json_number(
+                    metrics.display(
+                        placement.get(
+                            "secondary_value",
+                            placement["secondary"]["value"],
+                        )
+                    )
+                )
+                if placement.get(
+                    "secondary_value", placement["secondary"]["value"]
+                )
+                is not None
+                else None,
                 "unit": "percent",
-                "status": placement["secondary"]["status"],
+                "status": placement.get(
+                    "secondary_status", placement["secondary"]["status"]
+                ),
                 "operator": request["secondary_operator"],
                 "limit": _json_number(metrics.display(request["secondary_limit_pct"])),
                 "meets_limit": placement["meets_limit"],
@@ -154,12 +167,27 @@ def _evidence_refs(request, placements, allocation):
         refs.append({"source_id": scope_id, "detail": detail})
     for placement in placements:
         if placement["ad_limit_id"] is not None:
+            if placement.get("block_price") is not None:
+                detail = "signed indivisible block price $%s for %s" % (
+                    _money_text(placement["block_price"]),
+                    placement["ad_id"],
+                )
+            elif placement.get("reservation") is not None:
+                detail = (
+                    "signed finance-terms reservation: $%s full booking, "
+                    "contribution $%s per qualifying order"
+                    % (
+                        _money_text(placement["reservation"]["price"]),
+                        _money_text(placement["reservation"]["contribution"]),
+                    )
+                )
+            else:
+                detail = "ad cap $%s for %s" % (
+                    _money_text(placement["ad_cap"]),
+                    placement["ad_id"],
+                )
             refs.append(
-                {
-                    "source_id": placement["ad_limit_id"],
-                    "detail": "ad cap $%s for %s"
-                    % (_money_text(placement["ad_cap"]), placement["ad_id"]),
-                }
+                {"source_id": placement["ad_limit_id"], "detail": detail}
             )
     for placement in placements:
         # U10: every pooled delivery is listed as evidence
@@ -229,6 +257,22 @@ def _evidence_refs(request, placements, allocation):
                         "detail": "%s result pending" % request["secondary_metric"],
                     }
                 )
+        # D28: the separate live-mode routing review, when the question
+        # made it a gate
+        for pick in (placement.get("misroute") or {}).get("rows", []):
+            misroute_row = pick["row"]
+            if misroute_row is None:
+                continue
+            refs.append(
+                {
+                    "source_id": misroute_row["report_id"],
+                    "detail": "%s/%s live_mode_misrouting_rate"
+                    % (
+                        misroute_row["numerator"],
+                        misroute_row["denominator"],
+                    ),
+                }
+            )
     return refs
 
 
@@ -272,8 +316,233 @@ def _primary_text(request, placement):
     return "has %s confirmed outcomes" % _money_text(value)
 
 
+def _unallocated_sentence(request, allocation):
+    return "$%s of the $%s budget is unallocated." % (
+        _money_text(allocation["unallocated"]),
+        _money_text(request["budget_usd"]),
+    )
+
+
+def _block_rationale(request, placements, allocation):
+    """D11: at most one complete block at its signed amount."""
+    metric = request["secondary_metric"]
+    by_key = {
+        (placement["ad_id"], placement["scope_id"]): placement
+        for placement in placements
+    }
+    sentences = []
+    booked = allocation.get("booked")
+    if booked:
+        placement = by_key[(booked["ad_id"], booked["scope_id"])]
+        sentences.append(
+            "Booked the complete %s block in %s for $%s: floor($%s x %s"
+            " outcomes / $%s historical spend) = %s projected qualifying"
+            " outcomes, settled %s %s within the %s%% limit."
+            % (
+                booked["ad_id"],
+                booked["scope_id"],
+                _money_text(booked["price"]),
+                _money_text(booked["price"]),
+                placement["outcome"]["value"],
+                _money_text(placement["spend"]),
+                booked["projected"],
+                metric,
+                _money_text(metrics.display(placement["secondary"]["value"])),
+                _money_text(request["secondary_limit_pct"]),
+            )
+        )
+        if placement["scope_cap"] is None:
+            sentences.append(
+                "No scope cap was available for %s; only the budget bound "
+                "the booking." % (placement["scope_id"],)
+            )
+    for placement in placements:
+        if placement["funded"] or placement.get("block_price") is None:
+            continue
+        where = "%s in %s" % (placement["ad_id"], placement["scope_id"])
+        where = where[0].upper() + where[1:]
+        if placement.get("block_reject"):
+            sentences.append(
+                "%s was not booked: its $%s block is %s."
+                % (where, _money_text(placement["block_price"]), placement["block_reject"])
+            )
+        elif placement["secondary"]["status"] != "confirmed":
+            sentences.append(
+                "%s was not booked: its %s result is not settled."
+                % (where, metric)
+            )
+        elif placement["meets_limit"] is not True:
+            sentences.append(
+                "%s was not booked: it fails the %s%% limit (%s against %s%%)."
+                % (
+                    where,
+                    metric,
+                    _money_text(metrics.display(placement["secondary"]["value"])),
+                    _money_text(request["secondary_limit_pct"]),
+                )
+            )
+        elif placement["projected"] is None:
+            sentences.append(
+                "%s was not booked: no confirmed historical outcome count "
+                "to project from." % (where,)
+            )
+        else:
+            sentences.append(
+                "%s was not booked: it projects %s qualifying outcomes, "
+                "fewer than the booked block (at most one complete block)."
+                % (where, placement["projected"])
+            )
+    if not booked:
+        sentences.append(
+            "No complete block was bookable, so nothing was funded."
+        )
+    sentences.append(_unallocated_sentence(request, allocation))
+    return " ".join(sentences)
+
+
+def _options_rationale(request, placements, allocation):
+    """D11: the fixed booking options stated in the question."""
+    metric = request["secondary_metric"]
+    sentences = []
+    chosen = allocation.get("chosen")
+    if chosen:
+        leg_sentences = []
+        for entry in allocation["allocations"]:
+            leg_sentences.append(
+                "%s in %s for $%s"
+                % (
+                    entry["ad_variant_id"],
+                    entry["scope_id"],
+                    _money_text(entry["allocation_usd"]),
+                )
+            )
+        sentences.append(
+            "Booked the %s option: %s, projecting %s qualifying "
+            "orders with a combined %s/%s = %s%% %s within the %s%% limit."
+            % (
+                chosen["name"],
+                " and ".join(leg_sentences),
+                chosen["orders"],
+                chosen["uninstalls"],
+                chosen["installs"],
+                _money_text(metrics.display(chosen["combined"])),
+                metric,
+                _money_text(request["secondary_limit_pct"]),
+            )
+        )
+        if chosen["market_cap"] is not None:
+            sentences.append(
+                "Every funded market also stays within the %s%% per-market "
+                "cap." % (_money_text(chosen["market_cap"]),)
+            )
+    else:
+        sentences.append("No fixed booking option was feasible, so nothing was funded.")
+    for rejected in allocation.get("rejected", []):
+        sentences.append(
+            "The %s option was not booked: it projects fewer qualifying "
+            "orders (%s)." % (rejected["name"], rejected["orders"])
+        )
+    for infeasible in allocation.get("infeasible", []):
+        sentences.append(
+            "The %s option was not bookable: it %s."
+            % (infeasible["name"], infeasible["reason"])
+        )
+    sentences.append(_unallocated_sentence(request, allocation))
+    return " ".join(sentences)
+
+
+def _reservation_rationale(request, placements, allocation):
+    """D10 shape 2: full-budget reservation alternatives."""
+    metric = request["secondary_metric"]
+    sentences = []
+    for placement in placements:
+        reservation = placement.get("reservation")
+        if reservation is None:
+            continue
+        where = "%s in %s" % (placement["ad_id"], placement["scope_id"])
+        where = where[0].upper() + where[1:]
+        if placement.get("reservation_reject"):
+            sentences.append(
+                "%s was not booked: its $%s reservation is %s."
+                % (
+                    where,
+                    _money_text(reservation["price"]),
+                    placement["reservation_reject"],
+                )
+            )
+            continue
+        if placement["projected"] is None:
+            sentences.append(
+                "%s was not booked: no confirmed historical outcome count "
+                "to project from." % (where,)
+            )
+            continue
+        sentences.append(
+            "%s projects floor($%s x %s / $%s) = %s qualifying orders; "
+            "net %s x ($%s - $%s) - $%s = $%s%s."
+            % (
+                where,
+                _money_text(reservation["price"]),
+                placement["outcome"]["value"],
+                _money_text(placement["spend"]),
+                placement["projected"],
+                placement["projected"],
+                _money_text(reservation["contribution"]),
+                _money_text(allocation["incentive"]),
+                _money_text(reservation["price"]),
+                _money_text(metrics.display(placement["net"])),
+                (
+                    " with %s %s within the %s%% limit"
+                    % (
+                        metric,
+                        _money_text(
+                            metrics.display(placement["secondary"]["value"])
+                        ),
+                        _money_text(request["secondary_limit_pct"]),
+                    )
+                    if placement["meets_limit"] is True
+                    else " but it fails the %s%% limit" % (
+                        _money_text(request["secondary_limit_pct"]),
+                    )
+                ),
+            )
+        )
+    booked = allocation.get("booked")
+    if booked:
+        sentences.append(
+            "Booked the %s reservation in %s for $%s, the better "
+            "economic alternative."
+            % (booked["ad_id"], booked["scope_id"], _money_text(booked["price"]))
+        )
+        placement = [
+            p
+            for p in placements
+            if p["ad_id"] == booked["ad_id"]
+            and p["scope_id"] == booked["scope_id"]
+        ][0]
+        if placement["scope_cap"] is None:
+            sentences.append(
+                "No scope cap was available for %s; only the budget bound "
+                "the booking." % (placement["scope_id"],)
+            )
+    else:
+        sentences.append(
+            "Neither reservation offers positive net value, so the budget "
+            "stays unallocated."
+        )
+    sentences.append(_unallocated_sentence(request, allocation))
+    return " ".join(sentences)
+
+
 def _rationale(request, placements, allocation):
     """Short deterministic rationale; only computed numbers appear in it."""
+    mode = allocation.get("mode")
+    if mode == "block":
+        return _block_rationale(request, placements, allocation)
+    if mode == "options":
+        return _options_rationale(request, placements, allocation)
+    if mode == "reservation":
+        return _reservation_rationale(request, placements, allocation)
     metric = request["secondary_metric"]
     threshold = allocation.get("threshold")
     by_key = {
@@ -314,6 +583,12 @@ def _rationale(request, placements, allocation):
                 "No scope cap was available for %s; only the ad cap and the "
                 "remaining budget bound it." % (placement["scope_id"],)
             )
+        if allocation.get("zero_misroutes") and placement.get("misroute") is not None:
+            # D28: the separate live-mode routing review is zero
+            sentences.append(
+                "The live-mode routing review for %s is zero."
+                % (placement["scope_id"],)
+            )
     for placement in placements:
         if placement["funded"]:
             continue
@@ -331,6 +606,20 @@ def _rationale(request, placements, allocation):
                 "%s has only %s confirmed outcomes, below the required %s, "
                 "so it is not funded."
                 % (where, placement["outcome"]["value"], threshold)
+            )
+        elif placement.get("misroute_blocked"):
+            # D28: the separate live-mode routing review is not zero
+            misroute = placement["misroute"]
+            sentences.append(
+                "%s %s but the live-mode routing review is not zero "
+                "(%s), so it is not funded."
+                % (
+                    where,
+                    _primary_text(request, placement),
+                    _money_text(metrics.display(misroute["value"]))
+                    if misroute is not None and misroute["value"] is not None
+                    else "no settled review",
+                ),
             )
         elif placement["secondary"]["status"] == "partial_window":
             window = placement["secondary"]["rows"][0]["row"]
@@ -357,6 +646,17 @@ def _rationale(request, placements, allocation):
             )
         else:
             sentences.append("%s is blocked by a zero cap." % (where,))
+    if allocation.get("ranking_flag"):
+        # D28: the wording could not be read reliably; default used
+        sentences.append(
+            "The question's ranking wording could not be read reliably, "
+            "so the default ranking was used."
+        )
+    if allocation.get("misroute_flag"):
+        sentences.append(
+            "The zero-misroute wording could not be read reliably, so "
+            "that extra check was not applied."
+        )
     sentences.append(
         "$%s of the $%s budget is unallocated."
         % (

@@ -357,6 +357,156 @@ _MARKET_CAP = re.compile(
 )
 
 
+# ----------------------------------------------------------------------
+# D10: per-ad contributions stated in the question
+
+# path A: one structured pattern over the terms sentence ("The signed
+# contribution terms published and effective on 2026-12-15 are $22 per
+# qualifying unit for ad_09 and $25 for ad_11.")
+_CONTRIB_A = re.compile(
+    r"signed contribution terms published and effective on"
+    r" (\d{4}-\d{2}-\d{2}) are \$([\d,]+(?:\.\d+)?) per qualifying unit"
+    r" for (ad_\d+) and \$([\d,]+(?:\.\d+)?) for (ad_\d+)",
+    re.IGNORECASE,
+)
+
+# path B: a sentence scan for the date plus "$N ... for ad_N" pairs
+_CONTRIB_PAIR_B = re.compile(
+    r"\$([\d,]+(?:\.\d+)?)\D{0,40}?for (ad_\d+)", re.IGNORECASE
+)
+
+# the finance-terms reservation wording ("The reservations are
+# full-budget alternatives. ... Use at most one and leave the budget
+# unallocated if neither offers positive net value.")
+_RESERVATION_MODE = re.compile(
+    r"full-budget alternatives", re.IGNORECASE
+)
+
+
+def parse_contributions(question, as_of):
+    """The per-ad contribution terms stated in the question (D10).
+
+    Returns ``{"terms": {ad_id: Decimal}, "effective_on": date,
+    "effective": bool}`` or None when the question states no terms.
+    Raises :class:`UnsupportedFamily` (label
+    ``contribution_in_question``) when the two extraction paths
+    disagree. Terms effective after ``as_of`` give no usable economics
+    (D10): the terms come back empty so no ad is fundable on value.
+    """
+    match = _CONTRIB_A.search(question or "")
+    if match is None:
+        return None
+    effective_on = match.group(1)
+    terms_a = {
+        match.group(3): _money(match.group(2)),
+        match.group(5): _money(match.group(4)),
+    }
+    terms_b = {}
+    for sentence in _sentences(question or ""):
+        if "contribution terms" not in sentence.lower():
+            continue
+        for amount, ad in _CONTRIB_PAIR_B.findall(sentence):
+            terms_b[ad] = _money(amount)
+    if terms_a != terms_b:
+        raise UnsupportedFamily(
+            "contribution_in_question",
+            "the two contribution extraction paths disagree: %r vs %r"
+            % (terms_a, terms_b),
+        )
+    return {
+        "terms": terms_a if effective_on <= as_of else {},
+        "effective_on": effective_on,
+        "effective": effective_on <= as_of,
+    }
+
+
+# ----------------------------------------------------------------------
+# D28: a ranking instruction that may override the default order
+
+# path A: an imperative ranking verb followed by "cost per" within
+# the same sentence ("Then rank on cost per ...", "Rank ads that pass
+# the floor by cost per ...", "Among approved ads, prefer lower cost
+# per ..."). Third-person forms ("the report ranks ads by installs")
+# are descriptive, not instructions, so only the bare verbs count.
+_RANKING_VERB_A = re.compile(
+    r"\b(?:rank|prefer|prioritize)\b",
+    re.IGNORECASE,
+)
+_RANKING_COST_PER_A = re.compile(
+    r"\b(?:rank|prefer|prioritize)\b[^.\n]{0,120}?cost per",
+    re.IGNORECASE,
+)
+_RANKING_VERBS_B = ("rank", "prefer", "prioritize")
+
+# case_429: "Require zero live-mode misroutes in the separate live-mode
+# routing review" (an extra eligibility gate on top of the secondary)
+_ZERO_MISROUTES_A = re.compile(
+    r"require zero live-mode misroutes", re.IGNORECASE
+)
+
+
+def parse_ranking(question, objective):
+    """The ranking the question states, against the objective's default.
+
+    Returns ``{"key": "cost_per", "flag": None}`` when both extraction
+    paths read a cost-per ranking (the default for the
+    ``cost_per_outcome`` objective, so no override applies), or a flag
+    string when the two paths disagree (D28: the default is then used
+    and the case is flagged). Raises :class:`UnsupportedFamily` (label
+    ``ranking_override``) when both paths agree on a ranking that is
+    not this objective's default: no other ranking is implemented.
+    """
+    if _RANKING_VERB_A.search(question or "") is None:
+        return {"key": None, "flag": None}
+    cost_per_a = _RANKING_COST_PER_A.search(question or "") is not None
+    cost_per_b = False
+    for sentence in _sentences(question or ""):
+        lowered = sentence.lower()
+        if any(verb in lowered.split() or verb in lowered for verb in _RANKING_VERBS_B):
+            if "cost per" in lowered:
+                cost_per_b = True
+                break
+    if cost_per_a != cost_per_b:
+        return {
+            "key": "cost_per" if cost_per_a else None,
+            "flag": "the two ranking-wording paths disagree",
+        }
+    if cost_per_a and objective != "cost_per_outcome":
+        raise UnsupportedFamily(
+            "ranking_override",
+            "the question ranks on cost per but the objective is %s"
+            % (objective,),
+        )
+    if not cost_per_a:
+        raise UnsupportedFamily(
+            "ranking_override",
+            "the question states a ranking that is not the objective's "
+            "default and no other ranking is implemented",
+        )
+    return {"key": "cost_per", "flag": None}
+
+
+def parse_zero_misroutes(question):
+    """Whether the question requires zero live-mode misroutes (D28).
+
+    Two paths: the "Require zero live-mode misroutes" phrase and a
+    sentence scan for "zero" and "misroutes". A disagreement means the
+    requirement is not applied and the case is flagged instead (the
+    conservative reading of an unclear extra gate is to not fund on it
+    silently).
+    """
+    a = _ZERO_MISROUTES_A.search(question or "") is not None
+    b = False
+    for sentence in _sentences(question or ""):
+        lowered = sentence.lower()
+        if "misroute" in lowered and "zero" in lowered:
+            b = True
+            break
+    if a != b:
+        return {"required": a, "flag": "the two misroute-wording paths disagree"}
+    return {"required": a, "flag": None}
+
+
 def parse(request):
     """The parsed question inputs for one request (may be empty).
 
@@ -377,5 +527,11 @@ def parse(request):
         "market_cap_pct": (
             Decimal(market_cap.group(1)) if market_cap else None
         ),
-        "market_cap_metric_word": market_cap.group(2).lower() if market_cap else None,
+        "market_cap_metric_word": (
+            market_cap.group(2).lower() if market_cap else None
+        ),
+        "contributions": parse_contributions(question, request["as_of"]),
+        "reservation_mode": bool(_RESERVATION_MODE.search(question)),
+        "ranking": parse_ranking(question, request["objective"]),
+        "zero_misroutes": parse_zero_misroutes(question),
     }

@@ -1,14 +1,16 @@
 """Unsupported-family detection and the D36 fallback row (FR-33).
 
-The detector routes a request to the fallback row when its allocation
-rule is not implemented in this run (D11 blocks and reservations, D10
-contributions or incentives stated in the question, D28 ranking
-instructions that override the default). Everything else goes through
-the normal allocation; a family removed from the detector below is one
-that :mod:`agent.allocate` implements (D16's "at least N confirmed
-outcomes" threshold and D19's shared cap are such families; a shared-cap
-question whose two extraction paths disagree raises its own fallback
-from :mod:`agent.question_parse`).
+Every allocation family of this dataset is implemented
+(:mod:`agent.allocate`): D16's "at least N confirmed outcomes"
+threshold, D19's shared caps, D11's indivisible blocks and fixed
+booking options, D10's question-stated contributions and finance-terms
+reservations, and D28's ranking wording (a cost-per wording that
+matches the default ranking). The detector below therefore matches
+nothing on the scored requests; it stays because a case whose
+question states a ranking that is NOT its objective's default, or
+whose two extraction paths disagree on a prose number, still falls
+back through :class:`UnsupportedFamily` raised from
+:mod:`agent.question_parse` or :mod:`agent.allocate`.
 """
 
 from __future__ import annotations
@@ -29,56 +31,21 @@ class UnsupportedFamily(Exception):
         self.detail = detail
 
 
-# ordered: the first matching family wins. D16 ("at least N confirmed
-# outcomes") and D19 (shared caps) were removed once allocate()
-# implemented them; the remaining families are the ones no allocation
-# rule covers yet.
+# ordered: the first matching family wins. D16, D19, D11 and D10 were
+# removed once allocate() implemented them, and D28's wording turned
+# out to state the default ranking on every scored request, so it was
+# removed too; only genuinely unimplemented rules remain here.
 _I = re.IGNORECASE
-FAMILY_PATTERNS = (
-    # D10: per-ad contributions or incentives stated in the question text
-    (
-        "contribution_in_question",
-        re.compile(
-            r"\$\d+(?:\.\d+)? per (?:qualifying )?(?:unit|order|basket)"
-            r"|contribution per (?:qualifying )?unit"
-            r"|signed contribution"
-            r"|per-order contribution"
-            r"|per-basket contribution"
-            r"|whole-order contribution"
-            r"|product mix contribution"
-            r"|whole pickup basket"
-            r"|offer credit"
-            r"|first-order credit",
-            _I,
-        ),
-    ),
-    # D11: indivisible blocks and fixed booking options
-    (
-        "indivisible_block",
-        re.compile(
-            r"no partial blocks"
-            r"|for each block, divide its quoted budget"
-            r"|fixed booking options"
-            r"|one more \$[\d,]+ block",
-            _I,
-        ),
-    ),
-    # D28: a ranking instruction that overrides the default order
-    (
-        "ranking_override",
-        re.compile(r"\brank\b|\bprefer(?:s)?\b|prioritiz", _I),
-    ),
-)
+FAMILY_PATTERNS = ()
 
 
 def detect_unsupported(request):
     """The unsupported-family label for the request, or None.
 
-    The ``incentive_cost_usd`` column is a per-ad incentive stated in
-    the request itself, so it routes to D10 without any text match.
+    The ``incentive_cost_usd`` column no longer routes anywhere: D10's
+    finance-terms reservations are implemented and every request that
+    carries an incentive is one of them.
     """
-    if request.get("incentive_cost_usd") is not None:
-        return "contribution_in_question"
     question = request["question"]
     for label, pattern in FAMILY_PATTERNS:
         if pattern.search(question):

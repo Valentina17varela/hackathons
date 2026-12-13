@@ -55,7 +55,7 @@ def load_requests(path):
 def process_request(request, access):
     """Deterministic allocation pipeline for one request row."""
     parsed = parse_question(request)
-    placements = build_placements(access, request)
+    placements = build_placements(access, request, parsed)
     allocation = allocate(placements, request, parsed)
     return build_row(request, placements, allocation)
 

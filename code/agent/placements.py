@@ -53,7 +53,7 @@ def _pool_secondary(picks):
     }
 
 
-def build_placements(access, request):
+def build_placements(access, request, parsed=None):
     """One placement per (ad, eligible scope) with data visible at as_of.
 
     Peer scopes never appear (they carry no case_id) and scopes with
@@ -61,10 +61,13 @@ def build_placements(access, request):
     than one delivery pools them (U10): spend, outcomes, numerators and
     denominators are summed and every delivery ID is kept as evidence.
     ``scope_cap`` None means no scope-level cap was declared (D12); the
-    rationale of affected rows says so.
+    rationale of affected rows says so. A question that requires zero
+    live-mode misroutes (D28) also pools the ``misroute`` metric per
+    placement so the gate can be checked.
     """
     case_id = request["case_id"]
     as_of = request["as_of"]
+    zero_misroutes = bool((parsed or {}).get("zero_misroutes", {}).get("required"))
     placements = []
     for scope in access.scopes(case_id):
         if scope["eligible"] != 1:
@@ -92,6 +95,21 @@ def build_placements(access, request):
                 )
                 for delivery in deliveries
             ]
+            misroute = None
+            if zero_misroutes:
+                # D28: the separate live-mode routing review, pooled
+                # over the placement's deliveries like the secondary
+                misroute = _pool_secondary(
+                    [
+                        snapshots.pick_secondary(
+                            access.secondary_reports(
+                                delivery["delivery_id"], as_of
+                            ),
+                            "live_mode_misrouting_rate",
+                        )
+                        for delivery in deliveries
+                    ]
+                )
             limit_row = limits_by_ad.get(ad_id)
             if limit_row is None:
                 ad_cap = None  # no ad cap declared
@@ -116,6 +134,7 @@ def build_placements(access, request):
                     ),
                     "outcome": _pool_outcome(outcome_picks),
                     "secondary": _pool_secondary(secondary_picks),
+                    "misroute": misroute,
                     "ad_cap": ad_cap,
                     "ad_limit_id": limit_row["limit_id"] if limit_row else None,
                     "ad_limit_reason": (

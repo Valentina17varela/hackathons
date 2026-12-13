@@ -81,3 +81,28 @@ After implementing `net_value` (ranked by net per dollar of spend, U1), `max_con
 | case_33, case_35, case_636, case_637 | Longer/different window than the metric's mode (4 or 6 against 3); we mark not established and fund nothing, the sample funds $50/$50/$90/$120 | judgment | Same D29 rule; see the Step 2 table |
 
 All five remaining diffs are the same D29 reference-window judgment described in the Step 2 section. D16 check (FR-14): the "at least N confirmed outcomes" threshold is present in 40 scored cases and **never changes an allocation** — no otherwise-fundable placement has fewer than N pooled confirmed outcomes (verified independently of the summary line).
+
+## Step 0 run (2026-12-13, D37: window rule follows the samples)
+
+Re-read `dataset/output_json.md` and `problem_statement.md` for anything about secondary-metric windows: the only window text is the `partial_window` definition ("the value covers part of the measurement window") and the peer-benchmark comparability note; neither forbids funding a row whose `window_days` differs from the metric's most common window. The 5 remaining diffs (case_27, 33, 35, 636, 637 — see the Step 2/3 tables) all came from that D29 reference-window comparison, which the contract never asks for.
+
+Data check behind the rule change (throwaway probes, not product code): no (delivery, metric) pair in `secondary_reports` has mixed `window_days` (0 of all pairs); no scored case has mixed windows for any metric inside its eligible scopes; the only metric whose name declares a window (`seven_day_uninstall_rate`) has 7-day rows only; the sample outputs use only `confirmed` and `pending` statuses. So the old comparison never chose between rows — it only disqualified fundable evidence.
+
+Change (D37 in docs/decisions.md): `pick_secondary` takes the latest row reported by `as_of` whatever its window; `window_days` never sets a status; `partial_window` is not emitted from a window comparison. The metric-name/mode reference-window helpers (`snapshots.window_from_metric_name`, `data_access.secondary_window_mode`) were removed with their tests.
+
+Replay after the change: **37 of 37** (`code/tools/compare_samples.py`), including case_27 (84 + 86 of 197), case_33 (50), case_35 (50), case_636 (90), case_637 (120). No remaining diffs to explain.
+
+## Slice 4 run (2026-12-13, allocation families + D37)
+
+After D37 (Step 0 above) and the four allocation families (D19 shared caps, D11 blocks and fixed options, D10 contributions and finance-terms reservations, D28 ranking wording — see D38 in docs/decisions.md), the sample replay stays **37 of 37** and the full 500-case run has **no fallback rows**: 418 cost_per_outcome, 30 max_confirmed_outcomes, 52 net_value. Two full runs are byte-identical (sha256 3f112f0d046028f0192ce9fa6f75bf1bf14aa2d8d5576ef8d94d5d6f1985e060) and `validate_output.py` passes.
+
+None of the four families has a worked sample (L6): the sample requests contain no shared-cap, block, option, contribution or reservation question. Every expected amount in the family tests was hand-derived from the dataset instead (the derivations are in the test docstrings); the evaluator re-derives these cases independently.
+
+Two non-fallback cases end with empty allocations, both hand-verified:
+
+| Case | Reason | Hand check |
+| --- | --- | --- |
+| case_429 | Both ads fail the first-attempt floor (93/100 and 92/100 against >= 94%); their live-mode misroute reviews are zero, but the floor blocks both | Verified from secondary-report_2524/2525; the misroute gate itself passes (0/318, 0/435) |
+| case_470 | Both finance-terms reservations have negative net (ad_101: 19 x ($5.85 - $0.60) - $135 = -$35.25; ad_102: 14 x ($7.10 - $0.60) - $135 = -$44), so the budget stays unallocated per the question | Verified from ad-limit_740/742 and the delivery outcomes |
+
+The 8 scored cases the old D29 rule left with nothing funded (case_153, 182, 233, 275, 352, 433, 490, 592 — each has eligible-scope secondary rows whose window differs from the metric's mode) all fund under D37. case_275 hand-checked: ad_76 costs $6.32 per attended drive with 3/22 = 13.64% no-shows (limit 18), funded $130 of the $155 budget; ad_75 fails at 6/18 = 33.33%.
