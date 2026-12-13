@@ -3,507 +3,507 @@
 Checks output.csv against marketing_requests.csv with an independent re-derivation of every case from the dataset (FR-31).
 
 cases: 500
-PASS: 469
+PASS: 500
 FAIL: 0
-SKIPPED: 31
+SKIPPED: 0
 
-case_36 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_37 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_38 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_41 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_43 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_44 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_46 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_47 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_48 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_49 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_50 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_52 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_54 | SKIPPED | not analyzed: the question's indivisible_block rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_55 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_57 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_58 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_59 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_60 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_61 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_62 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_63 | SKIPPED | not analyzed: the question's indivisible_block rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_64 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_65 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_67 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_68 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_70 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_71 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_72 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_73 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_74 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_75 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_76 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_77 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_78 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_80 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_81 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_82 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_83 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_85 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_86 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_87 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_88 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_89 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_90 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_91 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_93 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_94 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_99 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_100 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_101 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_102 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_103 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_106 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_107 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_109 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_111 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_112 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_113 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_114 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_115 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_116 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_117 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_118 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_119 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_121 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_122 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_123 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_124 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_126 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_127 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_128 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_129 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_131 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_132 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_133 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_134 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_135 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_138 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_139 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_140 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_141 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_142 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_143 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_145 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_147 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_148 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_149 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_150 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_151 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_152 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_153 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_155 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_156 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_157 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_158 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_160 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_161 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_162 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_164 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_165 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_166 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_168 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_169 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_170 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_171 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_172 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_173 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_175 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_176 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_177 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_178 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_179 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_180 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_182 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_183 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_184 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_188 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_189 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_190 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_191 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_192 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_193 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_195 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_196 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_197 | SKIPPED | not analyzed: the question's indivisible_block rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_198 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_199 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_200 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_201 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_202 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_205 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_207 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_208 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_209 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_210 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_211 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_212 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_213 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_214 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_215 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_216 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_217 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_218 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_219 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_221 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_222 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_224 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_225 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_226 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_227 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_228 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_229 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_231 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_232 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_233 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_234 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_235 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_236 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_237 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_238 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_240 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_241 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_242 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_243 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_244 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_245 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_246 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_247 | SKIPPED | not analyzed: the question's indivisible_block rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_249 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_250 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_251 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_253 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_254 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_255 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_256 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_257 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_258 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_260 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_261 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_263 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_264 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_265 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_266 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_267 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_268 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_270 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_272 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_273 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_274 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_275 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_276 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_277 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_281 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_282 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_283 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_285 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_287 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_288 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_289 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_290 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_291 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_293 | SKIPPED | not analyzed: the question's indivisible_block rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_294 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_295 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_296 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_297 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_298 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_299 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_300 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_302 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_303 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_304 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_305 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_306 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_307 | SKIPPED | not analyzed: the question's indivisible_block rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_308 | SKIPPED | not analyzed: the question's indivisible_block rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_309 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_311 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_312 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_313 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_314 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_315 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_316 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_317 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_318 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_319 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_320 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_322 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_323 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_325 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_326 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_327 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_328 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_329 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_330 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_331 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_332 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_333 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_334 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_335 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_336 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_337 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_339 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_340 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_342 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_343 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_346 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_347 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_348 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_349 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_350 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_351 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_352 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_353 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_354 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_355 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_358 | SKIPPED | not analyzed: the question's ranking_override rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_359 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_360 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_361 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_362 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_364 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_365 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_366 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_367 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_370 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_371 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_372 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_374 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_375 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_376 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_377 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_378 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_379 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_380 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_382 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_383 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_384 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_385 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_386 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_387 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_388 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_389 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_390 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_391 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_392 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_393 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_394 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_395 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_396 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_397 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_398 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_399 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_400 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_401 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_402 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_404 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_406 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_407 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_408 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_409 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_411 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_412 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_413 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_414 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_415 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_416 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_417 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_418 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_419 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_421 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_422 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_423 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_424 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_425 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_426 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_427 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_429 | SKIPPED | not analyzed: the question's ranking_override rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_430 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_431 | SKIPPED | not analyzed: the question's ranking_override rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_432 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_433 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_434 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_435 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_436 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_437 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_438 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_440 | SKIPPED | not analyzed: the question's indivisible_block rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_441 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_442 | SKIPPED | not analyzed: the question's indivisible_block rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_443 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_444 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_446 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_447 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_448 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_449 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_450 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_451 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_452 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_453 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_454 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_455 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_456 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_457 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_458 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_459 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_460 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_461 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_462 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_463 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_464 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_465 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_466 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_467 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_468 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_469 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_470 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_471 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_472 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_473 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_474 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_477 | SKIPPED | not analyzed: the question's indivisible_block rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_479 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_480 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_481 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_482 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_483 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_484 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_485 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_486 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_487 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_488 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_490 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_491 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_492 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_494 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_495 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_497 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_498 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_499 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_500 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_501 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_502 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_503 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_505 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_507 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_510 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_512 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_513 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_514 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_515 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_516 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_517 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_518 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_519 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_520 | SKIPPED | not analyzed: the question's indivisible_block rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_521 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_522 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_523 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_525 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_526 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_528 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_529 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_531 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_532 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_533 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_534 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_535 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_536 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_537 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_538 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_539 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_541 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_542 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_543 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_544 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_545 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_546 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_547 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_548 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_550 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_551 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_552 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_553 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_554 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_555 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_556 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_557 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_559 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_561 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_562 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_565 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_567 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_568 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_569 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_570 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_571 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_572 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_573 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_574 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_575 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_576 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_577 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_578 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_579 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_580 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_581 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_582 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_584 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_585 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_586 | SKIPPED | not analyzed: the question's indivisible_block rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_587 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_588 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_589 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_590 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_591 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_592 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_593 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_595 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_596 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_597 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_598 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_599 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_600 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_601 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_602 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_603 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_604 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_605 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_606 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_607 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_608 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_609 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_610 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_611 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_612 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_613 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_614 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_617 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_618 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_619 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_620 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_621 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_622 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_624 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_625 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_626 | SKIPPED | not analyzed: the question's contribution_in_question rule is not implemented in this run, and the fallback row (nothing funded, the whole budget unallocated) is well formed.
-case_627 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_628 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_629 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_631 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_632 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_634 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_635 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_638 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_639 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_640 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_641 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_642 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
-case_643 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics and ranking all check out.
+case_36 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_37 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_38 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_41 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_43 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_44 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_46 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_47 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_48 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_49 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_50 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_52 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_54 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_55 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_57 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_58 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_59 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_60 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_61 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_62 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_63 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_64 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_65 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_67 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_68 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_70 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_71 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_72 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_73 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_74 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_75 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_76 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_77 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_78 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_80 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_81 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_82 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_83 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_85 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_86 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_87 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_88 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_89 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_90 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_91 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_93 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_94 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_99 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_100 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_101 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_102 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_103 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_106 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_107 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_109 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_111 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_112 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_113 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_114 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_115 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_116 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_117 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_118 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_119 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_121 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_122 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_123 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_124 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_126 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_127 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_128 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_129 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_131 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_132 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_133 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_134 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_135 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_138 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_139 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_140 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_141 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_142 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_143 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_145 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_147 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_148 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_149 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_150 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_151 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_152 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_153 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_155 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_156 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_157 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_158 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_160 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_161 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_162 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_164 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_165 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_166 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_168 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_169 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_170 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_171 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_172 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_173 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_175 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_176 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_177 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_178 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_179 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_180 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_182 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_183 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_184 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_188 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_189 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_190 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_191 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_192 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_193 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_195 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_196 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_197 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_198 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_199 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_200 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_201 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_202 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_205 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_207 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_208 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_209 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_210 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_211 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_212 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_213 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_214 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_215 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_216 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_217 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_218 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_219 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_221 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_222 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_224 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_225 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_226 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_227 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_228 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_229 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_231 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_232 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_233 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_234 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_235 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_236 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_237 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_238 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_240 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_241 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_242 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_243 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_244 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_245 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_246 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_247 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_249 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_250 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_251 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_253 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_254 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_255 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_256 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_257 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_258 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_260 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_261 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_263 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_264 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_265 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_266 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_267 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_268 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_270 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_272 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_273 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_274 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_275 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_276 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_277 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_281 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_282 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_283 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_285 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_287 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_288 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_289 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_290 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_291 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_293 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_294 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_295 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_296 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_297 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_298 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_299 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_300 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_302 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_303 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_304 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_305 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_306 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_307 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_308 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_309 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_311 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_312 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_313 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_314 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_315 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_316 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_317 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_318 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_319 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_320 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_322 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_323 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_325 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_326 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_327 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_328 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_329 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_330 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_331 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_332 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_333 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_334 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_335 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_336 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_337 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_339 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_340 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_342 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_343 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_346 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_347 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_348 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_349 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_350 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_351 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_352 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_353 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_354 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_355 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_358 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_359 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_360 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_361 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_362 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_364 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_365 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_366 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_367 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_370 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_371 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_372 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_374 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_375 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_376 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_377 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_378 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_379 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_380 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_382 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_383 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_384 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_385 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_386 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_387 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_388 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_389 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_390 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_391 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_392 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_393 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_394 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_395 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_396 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_397 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_398 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_399 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_400 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_401 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_402 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_404 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_406 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_407 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_408 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_409 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_411 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_412 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_413 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_414 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_415 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_416 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_417 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_418 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_419 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_421 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_422 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_423 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_424 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_425 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_426 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_427 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_429 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_430 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_431 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_432 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_433 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_434 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_435 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_436 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_437 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_438 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_440 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_441 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_442 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_443 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_444 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_446 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_447 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_448 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_449 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_450 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_451 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_452 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_453 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_454 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_455 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_456 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_457 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_458 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_459 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_460 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_461 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_462 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_463 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_464 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_465 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_466 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_467 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_468 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_469 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_470 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_471 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_472 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_473 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_474 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_477 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_479 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_480 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_481 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_482 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_483 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_484 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_485 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_486 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_487 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_488 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_490 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_491 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_492 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_494 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_495 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_497 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_498 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_499 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_500 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_501 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_502 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_503 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_505 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_507 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_510 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_512 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_513 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_514 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_515 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_516 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_517 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_518 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_519 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_520 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_521 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_522 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_523 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_525 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_526 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_528 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_529 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_531 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_532 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_533 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_534 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_535 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_536 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_537 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_538 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_539 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_541 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_542 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_543 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_544 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_545 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_546 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_547 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_548 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_550 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_551 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_552 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_553 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_554 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_555 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_556 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_557 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_559 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_561 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_562 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_565 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_567 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_568 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_569 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_570 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_571 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_572 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_573 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_574 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_575 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_576 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_577 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_578 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_579 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_580 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_581 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_582 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_584 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_585 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_586 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_587 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_588 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_589 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_590 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_591 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_592 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_593 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_595 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_596 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_597 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_598 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_599 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_600 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_601 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_602 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_603 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_604 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_605 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_606 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_607 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_608 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_609 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_610 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_611 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_612 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_613 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_614 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_617 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_618 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_619 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_620 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_621 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_622 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_624 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_625 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_626 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_627 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_628 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_629 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_631 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_632 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_634 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_635 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_638 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_639 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_640 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_641 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_642 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
+case_643 | PASS | structure, budget, eligibility, caps, evidence, recomputed metrics, ranking, comparisons and creative all check out.
