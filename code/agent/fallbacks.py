@@ -2,12 +2,13 @@
 
 The detector routes a request to the fallback row when its allocation
 rule is not implemented in this run (D11 blocks and reservations, D10
-contributions or incentives stated in the question, D19 shared caps
-dated in the question, D28 ranking instructions that override the
-default). Everything else goes through the normal allocation; a family
-removed from the detector below is one that :mod:`agent.allocate`
-implements (D16's "at least N confirmed outcomes" threshold is such a
-family).
+contributions or incentives stated in the question, D28 ranking
+instructions that override the default). Everything else goes through
+the normal allocation; a family removed from the detector below is one
+that :mod:`agent.allocate` implements (D16's "at least N confirmed
+outcomes" threshold and D19's shared cap are such families; a shared-cap
+question whose two extraction paths disagree raises its own fallback
+from :mod:`agent.question_parse`).
 """
 
 from __future__ import annotations
@@ -29,8 +30,9 @@ class UnsupportedFamily(Exception):
 
 
 # ordered: the first matching family wins. D16 ("at least N confirmed
-# outcomes") was removed once allocate() implemented the threshold; the
-# remaining families are the ones no allocation rule covers yet.
+# outcomes") and D19 (shared caps) were removed once allocate()
+# implemented them; the remaining families are the ones no allocation
+# rule covers yet.
 _I = re.IGNORECASE
 FAMILY_PATTERNS = (
     # D10: per-ad contributions or incentives stated in the question text
@@ -61,8 +63,6 @@ FAMILY_PATTERNS = (
             _I,
         ),
     ),
-    # D19: shared or combined cap dated in the question
-    ("shared_cap", re.compile(r"the shared cap covers", _I)),
     # D28: a ranking instruction that overrides the default order
     (
         "ranking_override",

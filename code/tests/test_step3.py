@@ -84,8 +84,8 @@ def test_net_value_ranking_is_per_dollar_not_absolute():
 
 
 def test_case_27_net_values_match_the_sample(data_access):
-    # the nets equal the sample; funding is blocked only by the D29
-    # window rule (documented judgment in docs/sample_diffs.md)
+    # the nets equal the sample; D37 dropped the D29 window rule, so
+    # the 3-day rows now fund like the sample (84 + 86 of 197)
     request = _request(data_access, "case_27")
     placements = build_placements(data_access, request)
     allocation = allocate(placements, request)
@@ -94,8 +94,14 @@ def test_case_27_net_values_match_the_sample(data_access):
     }
     assert by_key[("ad_124", "scope_26")] == 620  # 42 x 19 - 178
     assert by_key[("ad_123", "scope_07")] == 536
-    assert allocation["allocations"] == []  # D29: every secondary is 3-day
-    assert allocation["unallocated"] == Decimal("197")
+    assert [
+        (a["ad_variant_id"], a["scope_id"], Decimal(str(a["allocation_usd"])))
+        for a in allocation["allocations"]
+    ] == [
+        ("ad_124", "scope_26", Decimal("84")),
+        ("ad_123", "scope_07", Decimal("86")),
+    ]
+    assert allocation["unallocated"] == Decimal("27")
 
 
 # ----------------------------------------------------------------------

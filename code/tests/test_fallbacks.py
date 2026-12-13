@@ -38,10 +38,6 @@ def test_plain_question_is_supported():
             "indivisible_block",
         ),
         (
-            "The shared cap covers ad_135 and ad_136 together.",
-            "shared_cap",
-        ),
-        (
             "Rank ads that pass the floor by cost per download.",
             "ranking_override",
         ),
@@ -49,6 +45,18 @@ def test_plain_question_is_supported():
 )
 def test_detector_routes_each_family(text, label):
     assert detect_unsupported(_request(question=text)) == label
+
+
+def test_shared_cap_text_is_implemented_not_a_fallback():
+    # D19 is implemented in allocate() + question_parse(); its wording
+    # must NOT route to the fallback (an extraction disagreement still
+    # raises its own fallback from question_parse)
+    request = _request(
+        question="The shared cap covers ad_135 and ad_136 together. "
+        "The shared cap published and effective on 2026-09-29 was $133. "
+        "The shared cap published and effective on 2026-10-05 is $110."
+    )
+    assert detect_unsupported(request) is None
 
 
 def test_incentive_column_routes_to_contribution():

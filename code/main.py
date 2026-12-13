@@ -22,6 +22,7 @@ from agent.fallbacks import (
     fallback_row,
 )
 from agent.placements import build_placements
+from agent.question_parse import parse as parse_question
 
 # money columns of the request file; mirrors agent.data_access
 _MONEY_COLUMNS = (
@@ -53,8 +54,9 @@ def load_requests(path):
 
 def process_request(request, access):
     """Deterministic allocation pipeline for one request row."""
+    parsed = parse_question(request)
     placements = build_placements(access, request)
-    allocation = allocate(placements, request)
+    allocation = allocate(placements, request, parsed)
     return build_row(request, placements, allocation)
 
 

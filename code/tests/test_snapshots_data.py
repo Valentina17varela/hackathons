@@ -19,6 +19,18 @@ def _request(data_access, case_id):
     raise AssertionError("case %s not found" % case_id)
 
 
+def _sample_request(data_access, case_id):
+    import csv
+    from pathlib import Path
+
+    sample = Path(data_access.dataset_dir) / "sample_marketing_requests.csv"
+    with open(sample, newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            if row["case_id"] == case_id:
+                return row
+    raise AssertionError("case %s not in the sample requests" % case_id)
+
+
 def _outcome_for(data_access, case_id, ad_id, scope_id=None):
     request = _request(data_access, case_id)
     for placement in build_placements(data_access, request):
@@ -86,20 +98,33 @@ def test_case_161_signed_reconciliation_wins(data_access):
 
 
 # ----------------------------------------------------------------------
-# D29: the secondary window rule
+# D37: window_days never changes the secondary status
 
 
-def test_secondary_window_mode_most_common(data_access):
-    assert data_access.secondary_window_mode("coastal_collection_return_rate") == 7
-    assert data_access.secondary_window_mode("dealer_no_show_rate") == 3
-    assert data_access.secondary_window_mode("seven_day_uninstall_rate") == 7
+def test_case_636_longer_window_row_is_confirmed(data_access):
+    # the funded sample row covers 6 days against the metric's 3-day
+    # mode; the sample treats it as confirmed (1/20 = 5%)
+    request = _sample_request(data_access, "case_636")
+    placement = [
+        p
+        for p in build_placements(data_access, request)
+        if p["ad_id"] == "ad_139"
+    ][0]
+    assert placement["secondary"]["status"] == "confirmed"
+    assert placement["secondary"]["value"] == Fraction(5)
 
 
-def test_window_from_metric_name():
-    assert snapshots.window_from_metric_name("seven_day_uninstall_rate") == 7
-    assert snapshots.window_from_metric_name("thirty_day_return_rate") == 30
-    assert snapshots.window_from_metric_name("14_day_rate") == 14
-    assert snapshots.window_from_metric_name("coastal_collection_return_rate") is None
+def test_case_27_shorter_window_rows_are_confirmed(data_access):
+    # every coastal_collection_return_rate row of the case covers 3 days
+    # against the metric's 7-day mode; the sample funds on them
+    request = _sample_request(data_access, "case_27")
+    placements = build_placements(data_access, request)
+    by_key = {(p["ad_id"], p["scope_id"]): p for p in placements}
+    # ad_124/scope_26: 1/17 from delivery_438
+    assert by_key[("ad_124", "scope_26")]["secondary"]["status"] == "confirmed"
+    assert by_key[("ad_124", "scope_26")]["secondary"]["value"] == Fraction(
+        100, 17
+    )
 
 
 # ----------------------------------------------------------------------

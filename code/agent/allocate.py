@@ -1,4 +1,4 @@
-"""Ranking, sizing and minimum evidence (D9, D16, D23, D24, U1, U2)."""
+"""Ranking, sizing and minimum evidence (D9, D11, D16, D23, D24, U1, U2)."""
 
 from __future__ import annotations
 
@@ -12,6 +12,11 @@ from agent.fallbacks import UnsupportedFamily
 
 # D16: "Require at least 9 confirmed outcomes before funding ..."
 _MIN_CONFIRMED = re.compile(r"at least (\d+) confirmed", re.IGNORECASE)
+
+# D11: the signed indivisible booking row of ad_limits ("Signed
+# indivisible booking for the next flight: $150 total, ...")
+_BOOKING_REASON = re.compile(r"signed indivisible booking", re.IGNORECASE)
+_BOOKING_PRICE = re.compile(r"\$([\d,]+(?:\.\d+)?) total")
 
 _SUPPORTED_OBJECTIVES = ("cost_per_outcome", "net_value", "max_confirmed_outcomes")
 
@@ -105,7 +110,7 @@ def _primary(placements, request):
             )
 
 
-def allocate(placements, request):
+def allocate(placements, request, parsed=None):
     """Rank fundable placements by the objective and fill to the caps.
 
     A placement is fundable only when the secondary is confirmed with
@@ -114,12 +119,17 @@ def allocate(placements, request):
     ("at least N confirmed outcomes") additionally requires N pooled
     confirmed outcomes; pending never counts. Each funded placement is
     sized to ``min(scope cap left, ad cap, budget left)``; the scope cap
-    is shared by all ads in the scope (D9). ``unallocated = budget_usd
-    - sum(allocations)`` (D7).
+    is shared by all ads in the scope (D9). A shared cap stated in the
+    question (D19, ``parsed['shared_cap']``) is one more cap, shared by
+    the ads it names across all of the case's scopes. ``unallocated =
+    budget_usd - sum(allocations)`` (D7).
     """
     _primary(placements, request)
     objective = request["objective"]
     threshold = min_confirmed_outcomes(request.get("question"))
+    shared_cap = (parsed or {}).get("shared_cap")
+    shared_ads = frozenset(shared_cap["ads"]) if shared_cap else frozenset()
+    shared_left = shared_cap["amount"] if shared_cap else None
 
     fundable = []
     for placement in placements:
@@ -155,6 +165,9 @@ def allocate(placements, request):
         scope_cap_left = scope_left[placement["scope_id"]]
         if scope_cap_left is not None:
             caps.append(scope_cap_left)
+        if placement["ad_id"] in shared_ads:
+            # D19: one combined cap over the ads the question names
+            caps.append(shared_left)
         amount = min(caps)
         if amount <= 0:
             continue
@@ -170,6 +183,8 @@ def allocate(placements, request):
         budget_left -= amount
         if scope_cap_left is not None:
             scope_left[placement["scope_id"]] = scope_cap_left - amount
+        if placement["ad_id"] in shared_ads:
+            shared_left -= amount
 
     unallocated = request["budget_usd"] - sum(
         (entry["allocation_usd"] for entry in allocations), Decimal(0)
@@ -184,4 +199,5 @@ def allocate(placements, request):
         "unallocated": unallocated,
         "threshold": threshold,
         "threshold_dropped": threshold_dropped,
+        "shared_cap": shared_cap,
     }

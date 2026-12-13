@@ -110,7 +110,7 @@ def build_row(request, placements, allocation):
         # known gap in this slice: no creative or comparison analysis yet
         "creative_recommendations_json": _compact([]),
         "comparisons_json": _compact([]),
-        "evidence_refs_json": _compact(_evidence_refs(request, ordered)),
+        "evidence_refs_json": _compact(_evidence_refs(request, ordered, allocation)),
         "rationale": _rationale(request, ordered, allocation),
         # private run-summary keys; never written to the CSV
         "_threshold": allocation.get("threshold"),
@@ -121,20 +121,26 @@ def build_row(request, placements, allocation):
     }
 
 
-def _evidence_refs(request, placements):
+def _evidence_refs(request, placements, allocation):
     """One {source_id, detail} per record relied on; never post-cutoff."""
-    refs = [
-        {
-            "source_id": request["case_id"],
-            "detail": "request: budget $%s, %s %s %s percent limit"
-            % (
-                _money_text(request["budget_usd"]),
-                request["secondary_metric"],
-                request["secondary_operator"],
-                _money_text(request["secondary_limit_pct"]),
-            ),
-        }
-    ]
+    request_detail = (
+        "request: budget $%s, %s %s %s percent limit"
+        % (
+            _money_text(request["budget_usd"]),
+            request["secondary_metric"],
+            request["secondary_operator"],
+            _money_text(request["secondary_limit_pct"]),
+        )
+    )
+    shared_cap = allocation.get("shared_cap")
+    if shared_cap:
+        # D19: the shared cap is stated in the question itself
+        request_detail += "; shared cap $%s in effect on %s covers %s together" % (
+            _money_text(shared_cap["amount"]),
+            shared_cap["effective_on"],
+            " and ".join(shared_cap["ads"]),
+        )
+    refs = [{"source_id": request["case_id"], "detail": request_detail}]
     scope_caps = {}
     for placement in placements:
         scope_caps.setdefault(placement["scope_id"], placement["scope_cap"])
@@ -226,7 +232,7 @@ def _evidence_refs(request, placements):
     return refs
 
 
-def _binding_cap(placement):
+def _binding_cap(placement, allocation):
     """Which cap bound the amount, in a deterministic order."""
     if (
         placement["ad_cap"] is not None
@@ -238,6 +244,20 @@ def _binding_cap(placement):
         and placement["allocation_usd"] == placement["scope_cap"]
     ):
         return "scope cap"
+    shared_cap = allocation.get("shared_cap")
+    if shared_cap and placement["ad_id"] in shared_cap["ads"]:
+        # D19: the shared cap bound this placement when the combined
+        # spend of the named ads reached it
+        combined = sum(
+            (
+                entry["allocation_usd"]
+                for entry in allocation["allocations"]
+                if entry["ad_variant_id"] in shared_cap["ads"]
+            ),
+            Decimal(0),
+        )
+        if combined == shared_cap["amount"]:
+            return "shared cap"
     return "remaining budget"
 
 
@@ -261,6 +281,18 @@ def _rationale(request, placements, allocation):
         for placement in placements
     }
     sentences = []
+    shared_cap = allocation.get("shared_cap")
+    if shared_cap:
+        # D19: one combined cap over the ads the question names
+        sentences.append(
+            "The shared cap of $%s in effect on %s covers %s together, "
+            "bounding their combined spend."
+            % (
+                _money_text(shared_cap["amount"]),
+                shared_cap["effective_on"],
+                " and ".join(shared_cap["ads"]),
+            )
+        )
     for entry in allocation["allocations"]:
         placement = by_key[(entry["ad_variant_id"], entry["scope_id"])]
         where = "%s in %s" % (placement["ad_id"], placement["scope_id"])
@@ -273,7 +305,7 @@ def _rationale(request, placements, allocation):
             % (
                 where,
                 _money_text(entry["allocation_usd"]),
-                _binding_cap(placement),
+                _binding_cap(placement, allocation),
             )
         )
         if placement["scope_cap"] is None:

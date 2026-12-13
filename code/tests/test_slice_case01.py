@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -306,9 +307,10 @@ def test_pick_outcome_pending_when_count_is_null():
     assert picked["status"] == "pending"
 
 
-def test_pick_secondary_different_window_is_not_established():
-    # D29: the metric name declares a 7-day reference window; the latest
-    # row covers 14 days, so it is not established and never funded
+def test_pick_secondary_window_never_changes_the_status():
+    # D37: a row whose window differs from the metric's most common
+    # window is still confirmed (the samples fund such rows; see
+    # docs/sample_diffs.md, case_27/33/35/636/637)
     rows = [
         {
             "report_id": "secondary-report_1",
@@ -332,39 +334,9 @@ def test_pick_secondary_different_window_is_not_established():
     picked = snapshots.pick_secondary(
         rows[1:], "seven_day_uninstall_rate"  # only the 14-day row exists
     )
-    assert picked["status"] == "unavailable"
-    assert picked["value"] is None
+    assert picked["status"] == "confirmed"
+    assert picked["value"] == Fraction(10)  # 2/20 = 10%
     assert picked["row"]["report_id"] == "secondary-report_2"
-
-
-def test_pick_secondary_shorter_window_is_partial():
-    # D29: a shorter row is partial_window; a matching full-window row,
-    # even an older one, is preferred
-    rows = [
-        {
-            "report_id": "secondary-report_1",
-            "metric": "seven_day_uninstall_rate",
-            "numerator": 1,
-            "denominator": 30,
-            "window_days": 7,
-            "reported_on": "2026-06-01",
-            "settles_on": None,
-        },
-        {
-            "report_id": "secondary-report_2",
-            "metric": "seven_day_uninstall_rate",
-            "numerator": 2,
-            "denominator": 20,
-            "window_days": 3,
-            "reported_on": "2026-06-05",
-            "settles_on": None,
-        },
-    ]
-    partial = snapshots.pick_secondary(rows, "seven_day_uninstall_rate")
-    assert partial["status"] == "confirmed"  # the 7-day row is preferred
-    assert partial["row"]["report_id"] == "secondary-report_1"
-    only_short = snapshots.pick_secondary(
-        rows[1:], "seven_day_uninstall_rate"
-    )
-    assert only_short["status"] == "partial_window"
-    assert only_short["value"] is None
+    # the latest row wins even when an older row matches a 7-day name
+    latest = snapshots.pick_secondary(rows, "seven_day_uninstall_rate")
+    assert latest["row"]["report_id"] == "secondary-report_2"

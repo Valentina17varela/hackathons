@@ -8,15 +8,6 @@ from agent import metrics, snapshots
 from agent.data_access import natural_key
 
 
-def _reference_window(access, request):
-    """The D29 reference window: named by the metric, else its mode."""
-    metric = request["secondary_metric"]
-    named = snapshots.window_from_metric_name(metric)
-    if named is not None:
-        return named
-    return access.secondary_window_mode(metric)
-
-
 def _pool_outcome(picks):
     """Pool the per-delivery outcome picks of one (ad, scope) (U10)."""
     statuses = {pick["status"] for pick in picks}
@@ -74,7 +65,6 @@ def build_placements(access, request):
     """
     case_id = request["case_id"]
     as_of = request["as_of"]
-    reference_window = _reference_window(access, request)
     placements = []
     for scope in access.scopes(case_id):
         if scope["eligible"] != 1:
@@ -99,7 +89,6 @@ def build_placements(access, request):
                 snapshots.pick_secondary(
                     access.secondary_reports(delivery["delivery_id"], as_of),
                     request["secondary_metric"],
-                    reference_window,
                 )
                 for delivery in deliveries
             ]
@@ -114,6 +103,9 @@ def build_placements(access, request):
                 {
                     "ad_id": ad_id,
                     "scope_id": scope_id,
+                    # the scope's region, used to match a market named in
+                    # the question to its scope (D11 booking options)
+                    "region": scope["region"],
                     "deliveries": deliveries,
                     "delivery_ids": [
                         delivery["delivery_id"] for delivery in deliveries
@@ -126,6 +118,9 @@ def build_placements(access, request):
                     "secondary": _pool_secondary(secondary_picks),
                     "ad_cap": ad_cap,
                     "ad_limit_id": limit_row["limit_id"] if limit_row else None,
+                    "ad_limit_reason": (
+                        limit_row["reason"] if limit_row else None
+                    ),
                     # None = no scope-level cap declared (D12)
                     "scope_cap": scope["max_spend_usd"],
                 }

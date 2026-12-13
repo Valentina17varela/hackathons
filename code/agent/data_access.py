@@ -241,25 +241,6 @@ class DataAccess:
         )
         return rows
 
-    def secondary_window_mode(self, metric: str) -> Optional[int]:
-        """The most common ``window_days`` of the metric (D29).
-
-        Metadata only: the count runs over every row of the metric,
-        ignoring any ``as_of`` (the reference window describes how the
-        metric is measured, not what one case saw). Ties break to the
-        shorter window so the result is deterministic.
-        """
-        rows = self._query(
-            "secondary_reports.sqlite",
-            "SELECT window_days, COUNT(*) AS n FROM secondary_reports"
-            " WHERE metric = ? AND window_days IS NOT NULL"
-            " GROUP BY window_days ORDER BY n DESC, window_days ASC",
-            (metric,),
-        )
-        if not rows:
-            return None
-        return rows[0]["window_days"]
-
     def ad_limits(self, scope_id: str, as_of: str) -> List[Dict[str, Any]]:
         """Limit rows with ``reported_on <= as_of`` and ``effective_on <= as_of``."""
         _check_as_of(as_of)
