@@ -1,0 +1,279 @@
+"""Row assembly and CSV writing for the output contract (U12, CON-01)."""
+
+from __future__ import annotations
+
+import csv
+import json
+from decimal import Decimal
+
+from agent import metrics
+from agent.data_access import natural_key
+
+HEADER = [
+    "case_id",
+    "allocations_json",
+    "unallocated_budget_usd",
+    "decision_metrics_json",
+    "creative_recommendations_json",
+    "comparisons_json",
+    "evidence_refs_json",
+    "rationale",
+]
+
+
+def _json_number(value):
+    """A Decimal as a JSON number: integral values without a fraction part."""
+    if value is None:
+        return None
+    if isinstance(value, Decimal):
+        if value == value.to_integral_value():
+            return int(value)
+        return float(value)
+    if isinstance(value, int):
+        return value
+    raise TypeError("not a JSON number: %r" % (value,))
+
+
+def _compact(value):
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=False)
+
+
+def _money_text(value):
+    """Money for detail and rationale text; every number here is computed."""
+    if value is None:
+        return "none"
+    if value == value.to_integral_value():
+        return str(int(value))
+    return str(value)
+
+
+def build_row(request, placements, allocation):
+    """Assemble one output row dict from the computed placement state."""
+    ordered = sorted(
+        placements,
+        key=lambda placement: (
+            natural_key(placement["ad_id"]),
+            natural_key(placement["scope_id"]),
+        ),
+    )
+    metrics_entries = [
+        {
+            "ad_variant_id": placement["ad_id"],
+            "scope": {"scope_id": placement["scope_id"]},
+            "primary": {
+                "name": request["objective"],
+                "value": (
+                    _json_number(metrics.display(placement["cost"]))
+                    if placement["cost"] is not None
+                    else None
+                ),
+                "unit": "USD",
+                "status": placement["outcome"]["status"],
+            },
+            "secondary": {
+                "name": request["secondary_metric"],
+                "value": (
+                    _json_number(metrics.display(placement["secondary"]["value"]))
+                    if placement["secondary"]["value"] is not None
+                    else None
+                ),
+                "unit": "percent",
+                "status": placement["secondary"]["status"],
+                "operator": request["secondary_operator"],
+                "limit": _json_number(metrics.display(request["secondary_limit_pct"])),
+                "meets_limit": placement["meets_limit"],
+            },
+        }
+        for placement in ordered
+    ]
+    allocations = [
+        {
+            "ad_variant_id": entry["ad_variant_id"],
+            "scope": {"scope_id": entry["scope_id"]},
+            "allocation_usd": _json_number(entry["allocation_usd"]),
+        }
+        for entry in allocation["allocations"]
+    ]
+    return {
+        "case_id": request["case_id"],
+        "allocations_json": _compact(allocations),
+        "unallocated_budget_usd": _json_number(allocation["unallocated"]),
+        "decision_metrics_json": _compact(metrics_entries),
+        # known gap in this slice: no creative or comparison analysis yet
+        "creative_recommendations_json": _compact([]),
+        "comparisons_json": _compact([]),
+        "evidence_refs_json": _compact(_evidence_refs(request, ordered)),
+        "rationale": _rationale(request, ordered, allocation),
+    }
+
+
+def _evidence_refs(request, placements):
+    """One {source_id, detail} per record relied on; never post-cutoff."""
+    refs = [
+        {
+            "source_id": request["case_id"],
+            "detail": "request: budget $%s, %s %s %s percent limit"
+            % (
+                _money_text(request["budget_usd"]),
+                request["secondary_metric"],
+                request["secondary_operator"],
+                _money_text(request["secondary_limit_pct"]),
+            ),
+        }
+    ]
+    scope_caps = {}
+    for placement in placements:
+        scope_caps.setdefault(placement["scope_id"], placement["scope_cap"])
+    for scope_id in sorted(scope_caps, key=natural_key):
+        cap = scope_caps[scope_id]
+        detail = (
+            "scope cap $%s" % _money_text(cap)
+            if cap is not None
+            else "no scope cap declared"
+        )
+        refs.append({"source_id": scope_id, "detail": detail})
+    for placement in placements:
+        if placement["ad_limit_id"] is not None:
+            refs.append(
+                {
+                    "source_id": placement["ad_limit_id"],
+                    "detail": "ad cap $%s for %s"
+                    % (_money_text(placement["ad_cap"]), placement["ad_id"]),
+                }
+            )
+    for placement in placements:
+        refs.append(
+            {
+                "source_id": placement["delivery_id"],
+                "detail": "%s in %s on %s, spend $%s"
+                % (
+                    placement["ad_id"],
+                    placement["scope_id"],
+                    placement["delivery_date"],
+                    _money_text(placement["spend"]),
+                ),
+            }
+        )
+        outcome_row = placement["outcome"]["row"]
+        if outcome_row is not None:
+            if placement["outcome"]["value"] is not None:
+                refs.append(
+                    {
+                        "source_id": outcome_row["report_id"],
+                        "detail": "%s %s outcomes"
+                        % (placement["outcome"]["value"], request["success_event"]),
+                    }
+                )
+            else:
+                refs.append(
+                    {
+                        "source_id": outcome_row["report_id"],
+                        "detail": "%s count pending" % request["success_event"],
+                    }
+                )
+        secondary_row = placement["secondary"]["row"]
+        if secondary_row is not None:
+            if placement["secondary"]["value"] is not None:
+                refs.append(
+                    {
+                        "source_id": secondary_row["report_id"],
+                        "detail": "%s/%s %s"
+                        % (
+                            secondary_row["numerator"],
+                            secondary_row["denominator"],
+                            request["secondary_metric"],
+                        ),
+                    }
+                )
+            else:
+                refs.append(
+                    {
+                        "source_id": secondary_row["report_id"],
+                        "detail": "%s result pending" % request["secondary_metric"],
+                    }
+                )
+    return refs
+
+
+def _binding_cap(placement):
+    """Which cap bound the amount, in a deterministic order."""
+    if (
+        placement["ad_cap"] is not None
+        and placement["allocation_usd"] == placement["ad_cap"]
+    ):
+        return "ad cap"
+    if (
+        placement["scope_cap"] is not None
+        and placement["allocation_usd"] == placement["scope_cap"]
+    ):
+        return "scope cap"
+    return "remaining budget"
+
+
+def _rationale(request, placements, allocation):
+    """Short deterministic rationale; only computed numbers appear in it."""
+    metric = request["secondary_metric"]
+    by_key = {
+        (placement["ad_id"], placement["scope_id"]): placement
+        for placement in placements
+    }
+    sentences = []
+    for entry in allocation["allocations"]:
+        placement = by_key[(entry["ad_variant_id"], entry["scope_id"])]
+        sentences.append(
+            "Funded %s in %s with $%s (%s)."
+            % (
+                placement["ad_id"],
+                placement["scope_id"],
+                _money_text(entry["allocation_usd"]),
+                _binding_cap(placement),
+            )
+        )
+    for placement in placements:
+        if placement["funded"]:
+            continue
+        where = "%s in %s" % (placement["ad_id"], placement["scope_id"])
+        where = where[0].upper() + where[1:]
+        if placement["outcome"]["status"] != "confirmed" or not placement["outcome"][
+            "value"
+        ]:
+            sentences.append(
+                "%s has no confirmed outcome count, so it is not fundable." % (where,)
+            )
+        elif placement["secondary"]["status"] == "pending":
+            cost = _money_text(metrics.display(placement["cost"]))
+            sentences.append(
+                "%s costs $%s per outcome and its %s result is still pending, "
+                "so it is not funded." % (where, cost, metric)
+            )
+        elif placement["meets_limit"] is False:
+            cost = _money_text(metrics.display(placement["cost"]))
+            sentences.append(
+                "%s costs $%s per outcome but fails the %s limit (%s against %s)."
+                % (
+                    where,
+                    cost,
+                    metric,
+                    _money_text(metrics.display(placement["secondary"]["value"])),
+                    _money_text(request["secondary_limit_pct"]),
+                )
+            )
+        else:
+            sentences.append("%s is blocked by a zero cap." % (where,))
+    sentences.append(
+        "$%s of the $%s budget is unallocated."
+        % (
+            _money_text(allocation["unallocated"]),
+            _money_text(request["budget_usd"]),
+        )
+    )
+    return " ".join(sentences)
+
+
+def write_csv(path, rows):
+    """Write the CSV in UTF-8 with LF line endings and the exact header."""
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(HEADER)
+        for row in rows:
+            writer.writerow([row[column] for column in HEADER])
