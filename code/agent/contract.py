@@ -47,13 +47,20 @@ def _money_text(value):
     return str(value)
 
 
-def build_row(request, placements, allocation):
+def build_row(request, placements, allocation, comparisons=None, creative=None):
     """Assemble one output row dict from the computed placement state.
 
-    The dict carries two private ``_``-prefixed keys (the D16 threshold
-    and whether it dropped a placement) for the run summary;
-    :func:`write_csv` writes only the HEADER columns.
+    ``comparisons`` and ``creative`` are the
+    :func:`agent.comparisons.build_comparisons` /
+    :func:`agent.creative.build_creative` results; None keeps both JSON
+    columns empty. The dict carries two private ``_``-prefixed keys (the
+    D16 threshold and whether it dropped a placement) for the run
+    summary; :func:`write_csv` writes only the HEADER columns.
     """
+    comparisons = comparisons or {}
+    creative = creative or {}
+    bounds = comparisons.get("bounds") or {}
+    bounds_note = comparisons.get("bounds_note")
     ordered = sorted(
         placements,
         key=lambda placement: (
@@ -64,8 +71,9 @@ def build_row(request, placements, allocation):
     primary_unit = (
         "count" if request["objective"] == "max_confirmed_outcomes" else "USD"
     )
-    metrics_entries = [
-        {
+    metrics_entries = []
+    for placement in ordered:
+        entry = {
             "ad_variant_id": placement["ad_id"],
             "scope": {"scope_id": placement["scope_id"]},
             "primary": {
@@ -105,8 +113,12 @@ def build_row(request, placements, allocation):
                 "meets_limit": placement["meets_limit"],
             },
         }
-        for placement in ordered
-    ]
+        # D21: the requested best/worst-case bounds ride on the matching
+        # entry (the placement the bounds question is about)
+        entry.update(
+            bounds.get((placement["ad_id"], placement["scope_id"]), {})
+        )
+        metrics_entries.append(entry)
     allocations = [
         {
             "ad_variant_id": entry["ad_variant_id"],
@@ -115,16 +127,23 @@ def build_row(request, placements, allocation):
         }
         for entry in allocation["allocations"]
     ]
+    evidence_refs = _evidence_refs(request, ordered, allocation)
+    # comparison and creative evidence rides after the placement refs
+    evidence_refs.extend(comparisons.get("evidence", []))
+    evidence_refs.extend(creative.get("evidence", []))
+    rationale = _rationale(request, ordered, allocation)
+    if bounds_note:
+        # D21: the bounds numbers repeat in the rationale
+        rationale = "%s %s" % (rationale, bounds_note)
     return {
         "case_id": request["case_id"],
         "allocations_json": _compact(allocations),
         "unallocated_budget_usd": _json_number(allocation["unallocated"]),
         "decision_metrics_json": _compact(metrics_entries),
-        # known gap in this slice: no creative or comparison analysis yet
-        "creative_recommendations_json": _compact([]),
-        "comparisons_json": _compact([]),
-        "evidence_refs_json": _compact(_evidence_refs(request, ordered, allocation)),
-        "rationale": _rationale(request, ordered, allocation),
+        "creative_recommendations_json": _compact(creative.get("entries", [])),
+        "comparisons_json": _compact(comparisons.get("entries", [])),
+        "evidence_refs_json": _compact(evidence_refs),
+        "rationale": rationale,
         # private run-summary keys; never written to the CSV
         "_threshold": allocation.get("threshold"),
         "_threshold_dropped": [

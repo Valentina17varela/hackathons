@@ -14,7 +14,9 @@ from decimal import Decimal
 from pathlib import Path
 
 from agent.allocate import allocate
+from agent.comparisons import build_comparisons
 from agent.contract import build_row, write_csv
+from agent.creative import build_creative
 from agent.data_access import DataAccess
 from agent.fallbacks import (
     UnsupportedFamily,
@@ -57,7 +59,9 @@ def process_request(request, access):
     parsed = parse_question(request)
     placements = build_placements(access, request, parsed)
     allocation = allocate(placements, request, parsed)
-    return build_row(request, placements, allocation)
+    comparisons = build_comparisons(access, request, placements, allocation, parsed)
+    creative = build_creative(access, request, placements, allocation, comparisons)
+    return build_row(request, placements, allocation, comparisons, creative)
 
 
 def _run_summary(requests, rows, fallback_labels):

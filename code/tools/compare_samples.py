@@ -5,11 +5,16 @@ python code/tools/compare_samples.py [--ours PATH] [--sample PATH]
 
 Allocations compare by (ad, scope, amount); unallocated by exact value;
 decision metrics by (ad, scope) with primary value/status and secondary
-value/status/meets_limit. Prints one line per case: match or the diff.
-Exit code 0 when every case matches, 1 otherwise. Order of entries,
-rationale wording, creatives and comparisons are not compared (the
-evaluator must not depend on order; creatives and comparisons are a
-known gap of this slice).
+value/status/meets_limit. Comparisons compare as sets of (kind, ids,
+key fields): ``analyzed`` by comparison id, ``proposed`` by its cost
+fields (estimated cost, available balance, fits_budget). Creative
+recommendations compare as sets of (ad_variant_id, source_id). Free
+text (findings, decision rules, proposed changes) is never compared
+byte-wise; the sample's wording is model-written and ours is
+deterministic, so only the identity and the numbers are checked.
+Prints one line per case: match or the diff. Exit code 0 when every
+case matches, 1 otherwise. Order of entries and rationale wording are
+not compared (the evaluator must not depend on order).
 """
 
 from __future__ import annotations
@@ -66,6 +71,39 @@ def _metrics_map(cell):
     return result
 
 
+def _comparison_set(cell):
+    """(kind, ids, key fields) for each comparison entry."""
+    result = set()
+    for entry in json.loads(cell):
+        if entry.get("status") == "analyzed":
+            result.add(
+                (
+                    "analyzed",
+                    entry["comparison_id"],
+                    tuple(entry.get("arms") or ()),
+                )
+            )
+        else:
+            result.add(
+                (
+                    "proposed",
+                    entry.get("estimated_cost_usd"),
+                    entry.get("available_for_test_usd"),
+                    entry.get("fits_budget"),
+                    entry.get("fits_deadline"),
+                )
+            )
+    return result
+
+
+def _creative_set(cell):
+    """(ad_variant_id, source_id) for each creative recommendation."""
+    return {
+        (entry.get("ad_variant_id"), entry.get("source_id"))
+        for entry in json.loads(cell)
+    }
+
+
 def _diff_case(ours, sample):
     """A list of human-readable diffs for one case (empty means a match)."""
     diffs = []
@@ -91,6 +129,20 @@ def _diff_case(ours, sample):
                 "metrics %s: ours %r, sample %r"
                 % (key, ours_metrics.get(key), sample_metrics.get(key))
             )
+    ours_comparisons = _comparison_set(ours["comparisons_json"])
+    sample_comparisons = _comparison_set(sample["comparisons_json"])
+    if ours_comparisons != sample_comparisons:
+        for entry in sorted(sample_comparisons - ours_comparisons, key=repr):
+            diffs.append("comparison missing: %s" % (entry,))
+        for entry in sorted(ours_comparisons - sample_comparisons, key=repr):
+            diffs.append("comparison extra: %s" % (entry,))
+    ours_creative = _creative_set(ours["creative_recommendations_json"])
+    sample_creative = _creative_set(sample["creative_recommendations_json"])
+    if ours_creative != sample_creative:
+        for entry in sorted(sample_creative - ours_creative, key=repr):
+            diffs.append("creative missing: %s" % (entry,))
+        for entry in sorted(ours_creative - sample_creative, key=repr):
+            diffs.append("creative extra: %s" % (entry,))
     return diffs
 
 

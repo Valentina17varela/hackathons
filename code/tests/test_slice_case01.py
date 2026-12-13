@@ -1,7 +1,9 @@
 """case_01 slice tests: pipeline output against dataset/sample_output.csv.
 
-creative_recommendations_json and comparisons_json are [] in this slice
-(known gap); they are compared neither here nor against the sample.
+creative_recommendations_json and comparisons_json are produced by
+:mod:`agent.creative` / :mod:`agent.comparisons` since slice 5; the
+case_01 expectations below check their deterministic parts (ids,
+timestamp reference, arm ids) against the sample row.
 """
 
 from __future__ import annotations
@@ -154,8 +156,19 @@ def test_row_is_contract_shaped(case01_row):
     assert case01_row["_threshold"] is None
     assert case01_row["_threshold_dropped"] == []
     assert case01_row["case_id"] == "case_01"
-    assert json.loads(case01_row["creative_recommendations_json"]) == []
-    assert json.loads(case01_row["comparisons_json"]) == []
+    creative = json.loads(case01_row["creative_recommendations_json"])
+    assert len(creative) == 1
+    assert creative[0]["ad_variant_id"] == "ad_13"
+    assert creative[0]["element"] == "video opening"
+    assert creative[0]["reference"] == "00:03–00:04"
+    assert creative[0]["source_id"] == "video-segment_02"
+    comparisons = json.loads(case01_row["comparisons_json"])
+    analyzed = [
+        entry for entry in comparisons if entry["status"] == "analyzed"
+    ]
+    assert [entry["comparison_id"] for entry in analyzed] == ["ab-test_01"]
+    assert analyzed[0]["arms"] == ["arm_01", "arm_02"]
+    assert [entry["status"] for entry in comparisons].count("proposed") == 1
     refs = json.loads(case01_row["evidence_refs_json"])
     assert refs and all(ref["source_id"] and ref["detail"] for ref in refs)
     assert "\n" not in case01_row["rationale"]
