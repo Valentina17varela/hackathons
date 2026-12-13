@@ -50,10 +50,13 @@ def test_rate_pct():
     assert metrics.rate_pct(1, 30) == Fraction(10, 3)
 
 
-def test_display_round_half_up():
+def test_display_round_half_even():
     assert metrics.display(Fraction(10, 3)) == Decimal("3.33")
-    # exact half at the third decimal rounds up (ROUND_HALF_UP)
-    assert metrics.display(Fraction(97, 8)) == Decimal("12.13")
+    # exact halves round to even: the samples print 7.625 as 7.62 and
+    # 3.125 as 3.12 (Python round behavior), 12.125 as 12.12
+    assert metrics.display(Fraction(61, 8)) == Decimal("7.62")
+    assert metrics.display(Fraction(25, 8)) == Decimal("3.12")
+    assert metrics.display(Fraction(97, 8)) == Decimal("12.12")
     assert metrics.display(Fraction(6)) == Decimal("6.00")
     assert metrics.display(None) is None
 

@@ -58,3 +58,26 @@ Sample IDs (case_01 to case_35, 636, 637) are **not** in `marketing_requests.csv
 - Real agent output vs samples (agent not built).
 - Ties between passing placements.
 - Request families without a worked sample: finance-terms `net_value` (10), indivisible-block `max_confirmed_outcomes` (10), contribution-in-text `net_value` (6).
+
+## Step 2 run (2026-12-12, `code/tools/compare_samples.py`)
+
+First real comparison of the built pipeline against `dataset/sample_output.csv`, as sets: allocations by (ad, scope, amount), unallocated, metrics by (ad, scope) with value, status, meets_limit. **30 of 37 match.** Seven diffs, all classified:
+
+| Case | Diff | Class | Action |
+| --- | --- | --- | --- |
+| case_02, 07, 11, 13, 16, 22, 29, 30 | Displayed primary value at an exact half cent: we printed 7.63/3.63/9.13/4.63/8.13/3.88-3.13/7.63/3.63, the sample prints 7.62/3.62/9.12/4.62/8.12/3.12/7.62/3.62 | format | Fixed: `metrics.display` now rounds exact halves to even (ROUND_HALF_EVEN), matching every sample value; decisions still use exact fractions, so no allocation changed |
+| case_03, case_12, case_27 | No metrics/allocations from us: `max_confirmed_outcomes` and `net_value` are not implemented in this step (fallback rows) | format (gap, not a judgment) | Implemented in Step 3 |
+| case_33, case_35, case_636, case_637 | The only secondary rows of the funded placements use a longer window than the metric's most common `window_days` (4 against 3 for `first_order_delivery_failure_rate`/`dealer_no_show_rate`, 6 against 3 for `workflow_verification_failure_rate`). We mark them not established (`unavailable`, `meets_limit` null) and fund nothing; the sample treats the rows as confirmed and funds ad_85 $50, ad_76 $50, ad_139 $90 and $120 | judgment | Kept the D29 rule as decided ("a longer or different window than the reference is not established: meets_limit null, never funded"; reference = the window named by the metric, else its most common `window_days`). Not tuned toward the sample. Note: this contradicts the data guide's "none in the samples" claim for D29 rows — these four sample cases each have wrong-window rows in their funded placements. If the judge follows the samples instead, these four cases lose their allocations; flagging in the evaluator report is required either way |
+
+The reference-window reading matters: under D29 as written (metric-level most common window), the four cases above never fund. A per-case reading (reference = the window the case's own eligible deliveries use) would confirm those rows and match the samples 34/37, but it is not what D29 says, and every scored case's rows are window-homogeneous, so the per-case reading would make D29 never bind at all. Kept the decided rule; the reading is the single biggest open judgment in this slice.
+
+## Step 3 run (2026-12-12, `code/tools/compare_samples.py`)
+
+After implementing `net_value` (ranked by net per dollar of spend, U1), `max_confirmed_outcomes` (outcomes first, then per dollar, U2) and the D16 threshold, the replay is **32 of 37**. case_03 and case_12 now match exactly (allocations, unallocated, metrics). Remaining five diffs, one cause:
+
+| Case | Diff | Class | Action |
+| --- | --- | --- | --- |
+| case_27 | Our secondary status is `partial_window` for every placement (each row covers 3 days against the metric's 7-day mode), so nothing is funded and $197 is unallocated; the sample treats the same rows as confirmed/pending and funds ad_124/scope_26 $84 + ad_123/scope_07 $86. The net values themselves match (536, 620, 688...) | judgment | D29 as decided: a shorter row is `partial_window`, `meets_limit` null, never funded. Documented, not tuned |
+| case_33, case_35, case_636, case_637 | Longer/different window than the metric's mode (4 or 6 against 3); we mark not established and fund nothing, the sample funds $50/$50/$90/$120 | judgment | Same D29 rule; see the Step 2 table |
+
+All five remaining diffs are the same D29 reference-window judgment described in the Step 2 section. D16 check (FR-14): the "at least N confirmed outcomes" threshold is present in 40 scored cases and **never changes an allocation** — no otherwise-fundable placement has fewer than N pooled confirmed outcomes (verified independently of the summary line).

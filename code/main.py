@@ -1,7 +1,6 @@
-"""CLI entry: run the deterministic cost_per_outcome slice.
+"""CLI entry: run the deterministic allocation pipeline (D36 fallback).
 
-python code/main.py --requests dataset/sample_marketing_requests.csv \
-    --out /tmp/case01.csv --cases case_01
+python code/main.py --requests dataset/marketing_requests.csv --out output.csv
 """
 
 from __future__ import annotations
@@ -9,12 +8,19 @@ from __future__ import annotations
 import argparse
 import csv
 import sys
+import traceback
+from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
 from agent.allocate import allocate
 from agent.contract import build_row, write_csv
 from agent.data_access import DataAccess
+from agent.fallbacks import (
+    UnsupportedFamily,
+    detect_unsupported,
+    fallback_row,
+)
 from agent.placements import build_placements
 
 # money columns of the request file; mirrors agent.data_access
@@ -46,15 +52,46 @@ def load_requests(path):
 
 
 def process_request(request, access):
-    """Deterministic cost_per_outcome pipeline for one request row."""
+    """Deterministic allocation pipeline for one request row."""
     placements = build_placements(access, request)
     allocation = allocate(placements, request)
     return build_row(request, placements, allocation)
 
 
+def _run_summary(requests, rows, fallback_labels):
+    """Per-family fallback counts and per-objective support counts."""
+    lines = ["family count"]
+    families = Counter(
+        label for label in fallback_labels if label is not None
+    )
+    for label in sorted(families):
+        lines.append("  %s %d" % (label, families[label]))
+    lines.append("objective count")
+    objectives = Counter()
+    for request, label in zip(requests, fallback_labels):
+        if label is None:
+            objectives[request["objective"]] += 1
+        else:
+            objectives["fallback"] += 1
+    for objective in sorted(objectives):
+        lines.append("  %s %d" % (objective, objectives[objective]))
+    # D16/FR-14: report whether the "at least N confirmed outcomes"
+    # threshold ever removed an otherwise fundable placement
+    with_threshold = [
+        row for row in rows if row.get("_threshold") is not None
+    ]
+    changed = [row for row in with_threshold if row.get("_threshold_dropped")]
+    lines.append(
+        "min_confirmed_outcomes threshold present in %d cases, "
+        "changed the allocation in %d"
+        % (len(with_threshold), len(changed))
+    )
+    return "\n".join(lines)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Deterministic cost_per_outcome allocation slice"
+        description="Deterministic marketing allocation pipeline"
     )
     parser.add_argument("--requests", required=True, help="request CSV path")
     parser.add_argument("--out", required=True, help="output CSV path")
@@ -65,6 +102,11 @@ def main(argv=None):
         "--dataset",
         default=None,
         help="dataset directory (default: <repo>/dataset)",
+    )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="fail the run if any case ends in an 'error:' fallback",
     )
     args = parser.parse_args(argv)
 
@@ -79,11 +121,40 @@ def main(argv=None):
         requests = [row for row in requests if row["case_id"] in wanted]
 
     access = DataAccess(dataset)
+    rows = []
+    fallback_labels = []
+    errors = []
     try:
-        rows = [process_request(row, access) for row in requests]
+        for request in requests:
+            label = detect_unsupported(request)
+            if label is not None:
+                row = fallback_row(request, label)
+            else:
+                try:
+                    row = process_request(request, access)
+                except UnsupportedFamily as unsupported:
+                    label = unsupported.label
+                    row = fallback_row(request, label)
+                except Exception as failure:  # per-case isolation (NFR-08 is the
+                    # strict mode; the default keeps the run alive (D36)
+                    traceback.print_exc(file=sys.stderr)
+                    label = "error:%s" % (type(failure).__name__,)
+                    errors.append((request["case_id"], label))
+                    row = fallback_row(request, label)
+            rows.append(row)
+            fallback_labels.append(label)
     finally:
         access.close()
     write_csv(args.out, rows)
+
+    print(_run_summary(requests, rows, fallback_labels))
+    if errors:
+        sys.stderr.write(
+            "cases that failed with an error: %s\n"
+            % (", ".join("%s (%s)" % pair for pair in errors),)
+        )
+    if args.strict and errors:
+        return 1
     return 0
 
 

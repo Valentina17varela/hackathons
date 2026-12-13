@@ -138,7 +138,9 @@ def test_no_post_cutoff_record_in_row(case01_row):
 
 
 def test_row_is_contract_shaped(case01_row):
-    assert set(case01_row) == {
+    # the private _threshold keys carry run-summary data only and are
+    # never written by write_csv (it emits the HEADER columns)
+    assert set(case01_row) - {"_threshold", "_threshold_dropped"} == {
         "case_id",
         "allocations_json",
         "unallocated_budget_usd",
@@ -148,6 +150,8 @@ def test_row_is_contract_shaped(case01_row):
         "evidence_refs_json",
         "rationale",
     }
+    assert case01_row["_threshold"] is None
+    assert case01_row["_threshold_dropped"] == []
     assert case01_row["case_id"] == "case_01"
     assert json.loads(case01_row["creative_recommendations_json"]) == []
     assert json.loads(case01_row["comparisons_json"]) == []
@@ -196,7 +200,9 @@ def test_validate_output_runs_when_present(tmp_path):
     validator = REPO / "code" / "validate_output.py"
     if not validator.exists():
         pytest.skip("code/validate_output.py does not exist yet")
-    out_path = tmp_path / "case01.csv"
+    out_path = tmp_path / "samples.csv"
+    # the validator checks every case_id of the requests file, so run all
+    # 37 sample requests, not a --cases subset
     result = subprocess.run(
         [
             sys.executable,
@@ -205,15 +211,20 @@ def test_validate_output_runs_when_present(tmp_path):
             str(SAMPLE_REQUESTS),
             "--out",
             str(out_path),
-            "--cases",
-            "case_01",
         ],
         capture_output=True,
         text=True,
     )
     assert result.returncode == 0, result.stderr
     check = subprocess.run(
-        [sys.executable, str(validator), str(out_path)],
+        [
+            sys.executable,
+            str(validator),
+            "--output",
+            str(out_path),
+            "--requests",
+            str(SAMPLE_REQUESTS),
+        ],
         capture_output=True,
         text=True,
     )
@@ -295,11 +306,9 @@ def test_pick_outcome_pending_when_count_is_null():
     assert picked["status"] == "pending"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="D29 window rule is not implemented in this slice (TODO in snapshots.py)",
-)
 def test_pick_secondary_different_window_is_not_established():
+    # D29: the metric name declares a 7-day reference window; the latest
+    # row covers 14 days, so it is not established and never funded
     rows = [
         {
             "report_id": "secondary-report_1",
@@ -320,5 +329,42 @@ def test_pick_secondary_different_window_is_not_established():
             "settles_on": None,
         },
     ]
-    picked = snapshots.pick_secondary(rows, "seven_day_uninstall_rate")
-    assert picked["status"] != "confirmed"
+    picked = snapshots.pick_secondary(
+        rows[1:], "seven_day_uninstall_rate"  # only the 14-day row exists
+    )
+    assert picked["status"] == "unavailable"
+    assert picked["value"] is None
+    assert picked["row"]["report_id"] == "secondary-report_2"
+
+
+def test_pick_secondary_shorter_window_is_partial():
+    # D29: a shorter row is partial_window; a matching full-window row,
+    # even an older one, is preferred
+    rows = [
+        {
+            "report_id": "secondary-report_1",
+            "metric": "seven_day_uninstall_rate",
+            "numerator": 1,
+            "denominator": 30,
+            "window_days": 7,
+            "reported_on": "2026-06-01",
+            "settles_on": None,
+        },
+        {
+            "report_id": "secondary-report_2",
+            "metric": "seven_day_uninstall_rate",
+            "numerator": 2,
+            "denominator": 20,
+            "window_days": 3,
+            "reported_on": "2026-06-05",
+            "settles_on": None,
+        },
+    ]
+    partial = snapshots.pick_secondary(rows, "seven_day_uninstall_rate")
+    assert partial["status"] == "confirmed"  # the 7-day row is preferred
+    assert partial["row"]["report_id"] == "secondary-report_1"
+    only_short = snapshots.pick_secondary(
+        rows[1:], "seven_day_uninstall_rate"
+    )
+    assert only_short["status"] == "partial_window"
+    assert only_short["value"] is None

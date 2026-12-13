@@ -1,0 +1,143 @@
+"""Real-data tests for snapshot selection (D15), windows (D29) and pooling (U10)."""
+
+from __future__ import annotations
+
+from decimal import Decimal
+from fractions import Fraction
+
+import pytest
+
+from agent.data_access import DataAccess
+from agent.placements import build_placements
+from agent import snapshots
+
+
+def _request(data_access, case_id):
+    for row in data_access.requests():
+        if row["case_id"] == case_id:
+            return row
+    raise AssertionError("case %s not found" % case_id)
+
+
+def _outcome_for(data_access, case_id, ad_id, scope_id=None):
+    request = _request(data_access, case_id)
+    for placement in build_placements(data_access, request):
+        if placement["ad_id"] == ad_id and (
+            scope_id is None or placement["scope_id"] == scope_id
+        ):
+            return placement["outcome"]
+    raise AssertionError("no placement for %s in %s" % (ad_id, case_id))
+
+
+# ----------------------------------------------------------------------
+# D15: the usable outcome snapshot, on the real rows
+
+
+def test_case_164_dashboard_row_never_counts(data_access):
+    # signed 23 (2026-01-26) against an operational dashboard 27 (2026-01-29)
+    outcome = _outcome_for(data_access, "case_164", "ad_01")
+    assert outcome["value"] == 23
+    assert outcome["status"] == "confirmed"
+
+
+def test_case_323_latest_signed_row_wins(data_access):
+    # signed 23 then a later signed 13, then a dashboard 27
+    outcome = _outcome_for(data_access, "case_323", "ad_01")
+    assert outcome["value"] == 13
+    assert outcome["status"] == "confirmed"
+
+
+def test_case_59_delivery_831_is_220_confirmed(data_access):
+    # the 120 replacement row (outcome-report_1669) is reported 07-25,
+    # after as_of 07-24, so it never leaves data_access
+    outcome = _outcome_for(data_access, "case_59", "ad_102")
+    assert outcome["value"] == 220
+    assert outcome["status"] == "confirmed"
+    assert outcome["rows"][0]["row"]["report_id"] == "outcome-report_1666"
+
+
+def test_case_109_settled_zero_is_confirmed_zero(data_access):
+    outcome = _outcome_for(data_access, "case_109", "ad_58")
+    assert outcome["value"] == 0
+    assert outcome["status"] == "confirmed"
+    assert outcome["rows"][0]["row"]["report_id"] == "outcome-report_1762"
+
+
+def test_case_83_open_review_row_is_pending(data_access):
+    # FR-04: the only visible row is the open qualification review
+    # (delivery_855, ad_75, count NULL)
+    outcome = _outcome_for(data_access, "case_83", "ad_75")
+    assert outcome["value"] is None
+    assert outcome["status"] == "pending"
+
+
+def test_case_71_final_row_replaces_cumulative(data_access):
+    outcome = _outcome_for(data_access, "case_71", "ad_200")
+    assert outcome["value"] == 51
+    assert outcome["status"] == "confirmed"
+
+
+def test_case_161_signed_reconciliation_wins(data_access):
+    # ad_173 pools delivery_648 (30) and delivery_649 (90 -> 83 signed)
+    outcome = _outcome_for(data_access, "case_161", "ad_173")
+    assert outcome["value"] == 113  # 30 + 83
+    assert outcome["status"] == "confirmed"
+    assert outcome["rows"][1]["row"]["report_id"] == "outcome-report_5217"
+
+
+# ----------------------------------------------------------------------
+# D29: the secondary window rule
+
+
+def test_secondary_window_mode_most_common(data_access):
+    assert data_access.secondary_window_mode("coastal_collection_return_rate") == 7
+    assert data_access.secondary_window_mode("dealer_no_show_rate") == 3
+    assert data_access.secondary_window_mode("seven_day_uninstall_rate") == 7
+
+
+def test_window_from_metric_name():
+    assert snapshots.window_from_metric_name("seven_day_uninstall_rate") == 7
+    assert snapshots.window_from_metric_name("thirty_day_return_rate") == 30
+    assert snapshots.window_from_metric_name("14_day_rate") == 14
+    assert snapshots.window_from_metric_name("coastal_collection_return_rate") is None
+
+
+# ----------------------------------------------------------------------
+# U10: pooling several deliveries of one (ad, scope)
+
+
+def test_case_412_pools_the_two_deliveries(data_access):
+    request = _request(data_access, "case_412")
+    placements = build_placements(data_access, request)
+    pooled = [
+        placement
+        for placement in placements
+        if placement["ad_id"] == "ad_146"
+    ]
+    assert len(pooled) == 1
+    placement = pooled[0]
+    assert placement["delivery_ids"] == ["delivery_536", "delivery_537"]
+    # spend, outcomes, numerators and denominators are summed
+    assert placement["spend"] == Decimal("880.16")
+    assert placement["outcome"]["value"] == 192
+    assert placement["secondary"]["value"] == Fraction(
+        64 * 100, 720
+    )  # 64/720 = 8.89%
+    assert placement["secondary"]["status"] == "confirmed"
+
+
+def test_every_placement_carries_its_delivery_ids(data_access):
+    # case_01 lives in the sample requests file, not the scored 500
+    import csv
+    from pathlib import Path
+
+    sample = (
+        Path(data_access.dataset_dir) / "sample_marketing_requests.csv"
+    )
+    with open(sample, newline="", encoding="utf-8") as handle:
+        request = next(
+            row for row in csv.DictReader(handle) if row["case_id"] == "case_01"
+        )
+    for placement in build_placements(data_access, request):
+        assert placement["delivery_ids"]
+        assert len(placement["deliveries"]) == len(placement["delivery_ids"])

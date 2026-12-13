@@ -4,8 +4,62 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from agent import snapshots
+from agent import metrics, snapshots
 from agent.data_access import natural_key
+
+
+def _reference_window(access, request):
+    """The D29 reference window: named by the metric, else its mode."""
+    metric = request["secondary_metric"]
+    named = snapshots.window_from_metric_name(metric)
+    if named is not None:
+        return named
+    return access.secondary_window_mode(metric)
+
+
+def _pool_outcome(picks):
+    """Pool the per-delivery outcome picks of one (ad, scope) (U10)."""
+    statuses = {pick["status"] for pick in picks}
+    if len(statuses) == 1 and statuses == {"unavailable"}:
+        return {"value": None, "status": "unavailable", "rows": []}
+    if len(statuses) != 1:
+        # a partly settled pool is not a confirmed count (D24)
+        return {"value": None, "status": "pending", "rows": picks}
+    if "pending" in statuses:
+        return {"value": None, "status": "pending", "rows": picks}
+    total = sum(pick["value"] for pick in picks if pick["value"] is not None)
+    return {"value": total, "status": "confirmed", "rows": picks}
+
+
+def _pool_secondary(picks):
+    """Pool numerators and denominators over the deliveries (U10)."""
+    statuses = {pick["status"] for pick in picks}
+    if len(statuses) == 1:
+        status = statuses.pop()
+        if status != "confirmed":
+            return {"value": None, "status": status, "rows": picks}
+    elif "pending" in statuses:
+        return {"value": None, "status": "pending", "rows": picks}
+    else:
+        # any other mix (e.g. a partial-window row) is not established
+        return {"value": None, "status": "unavailable", "rows": picks}
+    numerator = sum(
+        pick["row"]["numerator"]
+        for pick in picks
+        if pick["row"] is not None and pick["row"]["numerator"] is not None
+    )
+    denominator = sum(
+        pick["row"]["denominator"]
+        for pick in picks
+        if pick["row"] is not None and pick["row"]["denominator"] is not None
+    )
+    if denominator == 0:
+        return {"value": None, "status": "unavailable", "rows": picks}
+    return {
+        "value": metrics.rate_pct(numerator, denominator),
+        "status": "confirmed",
+        "rows": picks,
+    }
 
 
 def build_placements(access, request):
@@ -13,10 +67,14 @@ def build_placements(access, request):
 
     Peer scopes never appear (they carry no case_id) and scopes with
     ``eligible = 0`` are skipped (FR-03). A (ad, scope) pair with more
-    than one delivery raises: arm pooling (U10) is not in this slice.
+    than one delivery pools them (U10): spend, outcomes, numerators and
+    denominators are summed and every delivery ID is kept as evidence.
+    ``scope_cap`` None means no scope-level cap was declared (D12); the
+    rationale of affected rows says so.
     """
     case_id = request["case_id"]
     as_of = request["as_of"]
+    reference_window = _reference_window(access, request)
     placements = []
     for scope in access.scopes(case_id):
         if scope["eligible"] != 1:
@@ -30,9 +88,21 @@ def build_placements(access, request):
             by_ad.setdefault(delivery["ad_id"], []).append(delivery)
         for ad_id in sorted(by_ad, key=natural_key):
             deliveries = by_ad[ad_id]
-            if len(deliveries) > 1:
-                raise NotImplementedError("U10 pooling is not in this slice")
-            delivery = deliveries[0]
+            outcome_picks = [
+                snapshots.pick_outcome(
+                    access.outcome_reports(delivery["delivery_id"], as_of),
+                    request["success_event"],
+                )
+                for delivery in deliveries
+            ]
+            secondary_picks = [
+                snapshots.pick_secondary(
+                    access.secondary_reports(delivery["delivery_id"], as_of),
+                    request["secondary_metric"],
+                    reference_window,
+                )
+                for delivery in deliveries
+            ]
             limit_row = limits_by_ad.get(ad_id)
             if limit_row is None:
                 ad_cap = None  # no ad cap declared
@@ -44,17 +114,16 @@ def build_placements(access, request):
                 {
                     "ad_id": ad_id,
                     "scope_id": scope_id,
-                    "delivery_id": delivery["delivery_id"],
-                    "delivery_date": delivery["delivery_date"],
-                    "spend": delivery["spend_usd"],
-                    "outcome": snapshots.pick_outcome(
-                        access.outcome_reports(delivery["delivery_id"], as_of),
-                        request["success_event"],
+                    "deliveries": deliveries,
+                    "delivery_ids": [
+                        delivery["delivery_id"] for delivery in deliveries
+                    ],
+                    "spend": sum(
+                        (delivery["spend_usd"] for delivery in deliveries),
+                        Decimal(0),
                     ),
-                    "secondary": snapshots.pick_secondary(
-                        access.secondary_reports(delivery["delivery_id"], as_of),
-                        request["secondary_metric"],
-                    ),
+                    "outcome": _pool_outcome(outcome_picks),
+                    "secondary": _pool_secondary(secondary_picks),
                     "ad_cap": ad_cap,
                     "ad_limit_id": limit_row["limit_id"] if limit_row else None,
                     # None = no scope-level cap declared (D12)

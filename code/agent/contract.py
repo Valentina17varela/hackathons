@@ -48,13 +48,21 @@ def _money_text(value):
 
 
 def build_row(request, placements, allocation):
-    """Assemble one output row dict from the computed placement state."""
+    """Assemble one output row dict from the computed placement state.
+
+    The dict carries two private ``_``-prefixed keys (the D16 threshold
+    and whether it dropped a placement) for the run summary;
+    :func:`write_csv` writes only the HEADER columns.
+    """
     ordered = sorted(
         placements,
         key=lambda placement: (
             natural_key(placement["ad_id"]),
             natural_key(placement["scope_id"]),
         ),
+    )
+    primary_unit = (
+        "count" if request["objective"] == "max_confirmed_outcomes" else "USD"
     )
     metrics_entries = [
         {
@@ -67,7 +75,7 @@ def build_row(request, placements, allocation):
                     if placement["cost"] is not None
                     else None
                 ),
-                "unit": "USD",
+                "unit": primary_unit,
                 "status": placement["outcome"]["status"],
             },
             "secondary": {
@@ -104,6 +112,12 @@ def build_row(request, placements, allocation):
         "comparisons_json": _compact([]),
         "evidence_refs_json": _compact(_evidence_refs(request, ordered)),
         "rationale": _rationale(request, ordered, allocation),
+        # private run-summary keys; never written to the CSV
+        "_threshold": allocation.get("threshold"),
+        "_threshold_dropped": [
+            "%s in %s" % (placement["ad_id"], placement["scope_id"])
+            for placement in allocation.get("threshold_dropped", [])
+        ],
     }
 
 
@@ -142,26 +156,30 @@ def _evidence_refs(request, placements):
                 }
             )
     for placement in placements:
-        refs.append(
-            {
-                "source_id": placement["delivery_id"],
-                "detail": "%s in %s on %s, spend $%s"
-                % (
-                    placement["ad_id"],
-                    placement["scope_id"],
-                    placement["delivery_date"],
-                    _money_text(placement["spend"]),
-                ),
-            }
-        )
-        outcome_row = placement["outcome"]["row"]
-        if outcome_row is not None:
-            if placement["outcome"]["value"] is not None:
+        # U10: every pooled delivery is listed as evidence
+        for delivery in placement["deliveries"]:
+            refs.append(
+                {
+                    "source_id": delivery["delivery_id"],
+                    "detail": "%s in %s on %s, spend $%s"
+                    % (
+                        placement["ad_id"],
+                        placement["scope_id"],
+                        delivery["delivery_date"],
+                        _money_text(delivery["spend_usd"]),
+                    ),
+                }
+            )
+        for pick in placement["outcome"]["rows"]:
+            outcome_row = pick["row"]
+            if outcome_row is None:
+                continue
+            if pick["value"] is not None:
                 refs.append(
                     {
                         "source_id": outcome_row["report_id"],
                         "detail": "%s %s outcomes"
-                        % (placement["outcome"]["value"], request["success_event"]),
+                        % (pick["value"], request["success_event"]),
                     }
                 )
             else:
@@ -171,9 +189,11 @@ def _evidence_refs(request, placements):
                         "detail": "%s count pending" % request["success_event"],
                     }
                 )
-        secondary_row = placement["secondary"]["row"]
-        if secondary_row is not None:
-            if placement["secondary"]["value"] is not None:
+        for pick in placement["secondary"]["rows"]:
+            secondary_row = pick["row"]
+            if secondary_row is None:
+                continue
+            if pick["value"] is not None:
                 refs.append(
                     {
                         "source_id": secondary_row["report_id"],
@@ -182,6 +202,17 @@ def _evidence_refs(request, placements):
                             secondary_row["numerator"],
                             secondary_row["denominator"],
                             request["secondary_metric"],
+                        ),
+                    }
+                )
+            elif pick["status"] == "partial_window":
+                refs.append(
+                    {
+                        "source_id": secondary_row["report_id"],
+                        "detail": "%s covers only %s of the reference window"
+                        % (
+                            request["secondary_metric"],
+                            secondary_row["window_days"],
                         ),
                     }
                 )
@@ -210,9 +241,21 @@ def _binding_cap(placement):
     return "remaining budget"
 
 
+def _primary_text(request, placement):
+    """Objective-aware wording for the primary metric value."""
+    objective = request["objective"]
+    value = metrics.display(placement["cost"])
+    if objective == "cost_per_outcome":
+        return "costs $%s per outcome" % _money_text(value)
+    if objective == "net_value":
+        return "nets $%s" % _money_text(value)
+    return "has %s confirmed outcomes" % _money_text(value)
+
+
 def _rationale(request, placements, allocation):
     """Short deterministic rationale; only computed numbers appear in it."""
     metric = request["secondary_metric"]
+    threshold = allocation.get("threshold")
     by_key = {
         (placement["ad_id"], placement["scope_id"]): placement
         for placement in placements
@@ -220,15 +263,25 @@ def _rationale(request, placements, allocation):
     sentences = []
     for entry in allocation["allocations"]:
         placement = by_key[(entry["ad_variant_id"], entry["scope_id"])]
+        where = "%s in %s" % (placement["ad_id"], placement["scope_id"])
+        if len(placement["delivery_ids"]) > 1:
+            where += " (pooled deliveries %s)" % (
+                ", ".join(placement["delivery_ids"]),
+            )
         sentences.append(
-            "Funded %s in %s with $%s (%s)."
+            "Funded %s with $%s (%s)."
             % (
-                placement["ad_id"],
-                placement["scope_id"],
+                where,
                 _money_text(entry["allocation_usd"]),
                 _binding_cap(placement),
             )
         )
+        if placement["scope_cap"] is None:
+            # D12: no scope-level cap was available for this funded row
+            sentences.append(
+                "No scope cap was available for %s; only the ad cap and the "
+                "remaining budget bound it." % (placement["scope_id"],)
+            )
     for placement in placements:
         if placement["funded"]:
             continue
@@ -240,19 +293,31 @@ def _rationale(request, placements, allocation):
             sentences.append(
                 "%s has no confirmed outcome count, so it is not fundable." % (where,)
             )
-        elif placement["secondary"]["status"] == "pending":
-            cost = _money_text(metrics.display(placement["cost"]))
+        elif placement.get("below_threshold"):
+            # D16: fewer than N pooled confirmed outcomes
             sentences.append(
-                "%s costs $%s per outcome and its %s result is still pending, "
-                "so it is not funded." % (where, cost, metric)
+                "%s has only %s confirmed outcomes, below the required %s, "
+                "so it is not funded."
+                % (where, placement["outcome"]["value"], threshold)
+            )
+        elif placement["secondary"]["status"] == "partial_window":
+            window = placement["secondary"]["rows"][0]["row"]
+            sentences.append(
+                "%s has only a shorter-window %s result (%s days), which is "
+                "not established for the limit, so it is not funded."
+                % (where, metric, window["window_days"])
+            )
+        elif placement["secondary"]["status"] == "pending":
+            sentences.append(
+                "%s %s and its %s result is still pending, so it is not "
+                "funded." % (where, _primary_text(request, placement), metric)
             )
         elif placement["meets_limit"] is False:
-            cost = _money_text(metrics.display(placement["cost"]))
             sentences.append(
-                "%s costs $%s per outcome but fails the %s limit (%s against %s)."
+                "%s %s but fails the %s limit (%s against %s)."
                 % (
                     where,
-                    cost,
+                    _primary_text(request, placement),
                     metric,
                     _money_text(metrics.display(placement["secondary"]["value"])),
                     _money_text(request["secondary_limit_pct"]),

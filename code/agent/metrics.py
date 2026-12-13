@@ -25,6 +25,13 @@ def rate_pct(numerator, denominator):
     return Fraction(numerator) * 100 / Fraction(denominator)
 
 
+def net_value(value_usd, outcomes, spend):
+    """value x outcomes - spend as an exact Fraction (U1); None without outcomes."""
+    if outcomes is None:
+        return None
+    return Fraction(value_usd) * Fraction(outcomes) - Fraction(spend)
+
+
 def meets_limit(value, operator, limit):
     """Inclusive exact comparison (D14); None when the value is None."""
     if value is None:
@@ -47,10 +54,22 @@ def floor_projection(price, outcomes, spend):
 
 
 def display(value):
-    """Round to 2 decimals, ROUND_HALF_UP, for output only; never a decision input."""
+    """Round to 2 decimals for output only; never a decision input.
+
+    Ties round to even (ROUND_HALF_EVEN), matching the sample output
+    (7.625 prints 7.62, 3.125 prints 3.12). Exact fractions throughout.
+    """
     if value is None:
         return None
     scaled = Fraction(value) * 100
-    if scaled >= 0:
-        return Decimal(floor(scaled + Fraction(1, 2))).scaleb(-2)
-    return Decimal(-floor(-scaled + Fraction(1, 2))).scaleb(-2)
+    negative = scaled < 0
+    if negative:
+        scaled = -scaled
+    whole = floor(scaled)
+    remainder = scaled - whole
+    if remainder > Fraction(1, 2):
+        whole += 1
+    elif remainder == Fraction(1, 2) and whole % 2 == 1:
+        whole += 1
+    result = Decimal(whole).scaleb(-2)
+    return -result if negative else result
