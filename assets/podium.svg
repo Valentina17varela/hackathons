@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" width="720" height="330" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
-  <title>Podium: 0 first, 0 second, 0 third, 1 participations</title>
+  <title>Podium: 0 first, 0 second, 0 third, 2 participations</title>
   <!-- 2nd -->
   <rect x="150" y="206" width="150" height="90" fill="#7fb6dc"/>
   <rect x="150" y="206" width="150" height="8" fill="#5f9cc6"/>
@@ -49,5 +49,5 @@
   <text x="525" y="121" text-anchor="middle" font-size="26" font-weight="700" fill="#8b949e">0</text>
   <text x="525" y="139" text-anchor="middle" font-size="13" fill="#8b949e" letter-spacing="1">3RD PLACE</text>
   <rect x="120" y="296" width="510" height="3" rx="1.5" fill="#8b949e" opacity=".35"/>
-  <text x="360.0" y="322" text-anchor="middle" font-size="15" fill="#8b949e" letter-spacing="2">1 PARTICIPATION</text>
+  <text x="360.0" y="322" text-anchor="middle" font-size="15" fill="#8b949e" letter-spacing="2">2 PARTICIPATIONS</text>
 </svg>
