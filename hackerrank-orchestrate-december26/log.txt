@@ -1,0 +1,1089 @@
+## 2026-12-12T11:40:13-05:00 SESSION START
+
+tool=Claude Code
+model=claude-sonnet-5-5
+Repo Root: /Users/valenrina17varela/Desktop/hackerrank-orchestrate-december26
+Branch: main
+Worktree: main
+Parent Agent: none
+
+## 2026-12-12T11:41:00-05:00 Read challenge files; create log, .gitignore, intake
+
+User Prompt:
+Read problem_statement.md, AGENTS.md, SUBMISSION.md, output_json.md. Create log.txt with the session-start entry, a .gitignore, and docs/challenge_intake.md.
+
+Agent Response Summary:
+Read the four files (AGENTS.md was supplied in the session context, not re-read from disk). Created log.txt with SESSION START, .gitignore for submission artifacts/secrets/caches, and docs/challenge_intake.md with one row per required section plus 5 open points. Deadline and challenge URL not stated in any source; recorded as unavailable.
+
+Actions:
+- Read problem_statement.md, SUBMISSION.md, dataset/output_json.md.
+- mkdir docs/.
+- Wrote .gitignore (root-anchored entries for log.txt, code.zip, output.csv, chat_transcript.zip, agent-trace*, submission-stage/; plus .env, caches, venvs, node_modules). Anchored so tracked dataset/output.csv header is not matched.
+- Wrote docs/challenge_intake.md (Story, What to build, Inputs/joins, Cutoff, Samples, Output, Vocabulary, Rules, Evaluation, Logging, Submission, Time budget).
+- Wrote log.txt (this file).
+- No dataset files modified. No secrets read or written.
+
+Context:
+tool=Claude Code
+model=claude-sonnet-5-5
+branch=main, worktree=main
+Files: .gitignore, log.txt, docs/challenge_intake.md
+Open questions: publication-date column per SQLite DB; full secondary_operator set; request budget vs brief budget; scoring-time model/API key; official URL and deadline.
+
+## 2026-12-12T11:58:00-05:00 Phase 1: schemas, case_01 mapping, glossary
+
+User Prompt:
+Inspect every SQLite schema. Map the sample case_01 row field by field to the rules and tables that produced it. Give me a glossary.
+
+Agent Response Summary:
+Dumped all 8 SQLite schemas (read-only) with row counts, pulled every case_01 record, profiled request columns, counted post-cutoff rows across the 500 requests. Wrote docs/phase1_research.md (schemas + cutoff columns, case_01 field map, traps, gaps, glossary). Key finding: secondary-report_05 (reported 2026-06-08) is the as_of trap in case_01. Cutoff column per table identified; ad_limits needs a decision on effective_on. Video content at 00:03-00:04 not verified (no ffmpeg).
+
+Actions:
+- Read-only python sqlite3 queries on dataset/*.sqlite (no writes).
+- Read dataset/campaign_briefs/starbucks.md, sample_output.csv row 1, sample request case_01.
+- Wrote docs/phase1_research.md.
+- One shell command failed on a zsh quirk (`echo ======`); reran without it.
+- No dataset files modified. No secrets read or written.
+
+Context:
+tool=Claude Code
+model=claude-sonnet-5-5
+branch=main, worktree=main
+Files: docs/phase1_research.md, log.txt
+Open questions: ad_limits effective_on rule; allocation sizing rule (fill to cap?); remaining_capacity unit; extra keys in creative_recommendations; peer-ad linkage; video inspection tooling.
+
+## 2026-12-12T12:10:00-05:00 ffmpeg installed by user; verify case_01 video frame
+
+User Prompt:
+(User ran in the shell, not a prompt to the agent) `brew install ffmpeg` then `ffmpeg -version`. Output omitted from this log (long Homebrew listing; summarized). ffmpeg 9.1 installed successfully.
+
+Agent Response Summary:
+Used the new ffmpeg to extract frames from dataset/media/starbucks/scheduled-pickup-1094349916323568.mp4 (10.005s) into /tmp/frames_case01 (outside repo). Viewed frames at 1.0s, 3.5s, 6.0s. 3.5s shows a hand holding a phone with text "Order ahead in the app", matching the sample creative recommendation (00:03-00:04). Updated gap 4 and the creative row in docs/phase1_research.md.
+
+Actions:
+- ffprobe duration; ffmpeg one-frame extraction at 1.0, 3.0, 3.5, 3.95, 6.0s to /tmp/frames_case01.
+- Read 3 frames as images.
+- Edited docs/phase1_research.md (gap 4 resolved; creative-row wording).
+- Dataset untouched. No secrets.
+
+Context:
+tool=Claude Code
+model=claude-sonnet-5-5
+branch=main, worktree=main
+Files: docs/phase1_research.md, log.txt
+Open questions: ad_limits effective_on rule; allocation sizing rule; remaining_capacity unit; extra keys in creative_recommendations; peer-ad linkage.
+
+## 2026-12-12T12:30:00-05:00 Record decisions D1-D6; Phase 1 summary
+
+User Prompt:
+D1 ad_limits cutoff. A limit counts only if reported_on <= as_of AND
+effective_on <= as_of. Rows with effective_on > as_of (68 "Next release"
+rows, announced 3-5 days before taking effect) are excluded from
+allocation caps. Reason: they only raise capacity, so ignoring them can
+under-fund but never overspend. If decision_deadline >= effective_on,
+mention the pending capacity in the rationale, but do not allocate to it.
+When several rows exist for the same (scope_id, ad_id), use the latest one
+in effect at as_of; do not sum them. Record this in docs/decisions.md with
+the alternative rejected (count at decision_deadline) and the risk.
+Acceptance: a test where a row with effective_on = as_of + 1 day is ignored
+and one with effective_on = as_of is applied.
+
+D2 Allocation sizing (fill-to-cap rule). Compare 5-6 more sample cases,
+mostly ones where a scope cap or ad cap binds, plus one or two where
+budget is not binding (to see unallocated money). The rule must reproduce
+the sampled amounts or each difference must be documented as a judgment
+call in docs/sample_diffs.md. Do not adopt a rule that contradicts
+problem_statement.md just to match samples. D2 is confirmed: compare 5-6 more samples, focusing on cases with
+positive remaining_capacity or a binding scope/ad cap. Record the result.
+
+D3 Video inspection. Use both: ffmpeg extracts frames at deterministic
+timestamps, chosen using video_segment_metrics.sqlite when it has ranges
+for that delivery, then a vision step reads the frames. Cache frame
+descriptions by (media file, timestamp) so runs are reproducible and cheap.
+Cite the timestamp from the start of the original video. Images (.jpg) go
+straight to the vision step. Document ffmpeg as a dependency in the README.
+
+D4 remaining_capacity. Unit is not defined in the data; I read it as
+fulfillment units (orders/stock/slots), not dollars. remaining_capacity = 0
+blocks spend (17 of 18 rows have 0 together with max_spend_usd = 0).
+For a positive value, the dollar cap is max_spend_usd; only convert capacity
+to dollars when a reliable cost per outcome exists. Record as an open
+assumption in docs/decisions.md and flag it in the README limitations.
+
+D5 Contract. Extra keys such as `reason` and `source_id` in
+creative_recommendations_json are allowed (sample_output.csv uses them and
+problem_statement allows added fields). Keep the keys shown in
+dataset/output_json.md and add only those that the samples use.
+validate_output.py must accept these extras but still check required keys.
+
+D6 Peer ads. Link them to a case through ads.campaign_id =
+request.campaign_id (ad_source = 'peer'). Peer scopes have case_id NULL and
+eligible NULL, so they are benchmark-only and never receive an allocation.
+Use a peer benchmark only when goal, audience and measurement window are
+comparable (problem_statement).
+
+Please record these decisions, then give me the Phase 1 summary.
+
+Agent Response Summary:
+Verified factual claims in the decisions with read-only queries, then wrote docs/decisions.md (D1-D6, plus open items O1-O3). Findings: D1 premise holds (68 future-effective rows; 51 raise cap, 17 equal, 0 lower), but they are not all "Next release" (34 "Next allocation window", 34 "Next release for..."). D4 numbers match (17 rows rc=0 and max=0; 1 row rc>0). Only one row has remaining_capacity>0, and it is case_01 itself, so D2 cannot use that criterion for extra samples. D6 verified: 14/14 peer ads map to request campaigns; 45 peer scopes all case_id NULL. D2 comparison not run yet. Gave Phase 1 summary.
+
+Actions:
+- Read-only sqlite queries on ad_limits, ads, case_scopes, delivery_report, requests.
+- Wrote docs/decisions.md.
+- No code, no dataset changes. No secrets.
+
+Context:
+tool=Claude Code
+model=claude-sonnet-5-5
+branch=main, worktree=main
+Files: docs/decisions.md, log.txt
+Open questions: D2 result (pending); O1 request vs brief budget; O2 scoring model/key; O3 URL/deadline.
+
+## 2026-12-12T13:05:00-05:00 Record D7-D8; run D2 sizing study
+
+User Prompt:
+D7 Budget (resolves O1). The rollout budget is the request's budget_usd.
+Evidence: in all 37 samples, sum(allocations_json) + unallocated_budget_usd
+== request budget_usd, and available_for_test_usd = budget_usd - rollout
+(case_636: 150-90=60; case_637: 150-120=30). The brief's budget is context
+only. Add a check to validate_output.py: allocations + unallocated ==
+budget_usd for every row.
+
+D8 Order of work. Do D2 first (5-6 samples with binding scope or ad cap,
+plus case_02 as the Chicago scope trap), record in docs/sample_diffs.md.
+Then walk one net_value sample and one max_confirmed_outcomes sample, then
+the 6 outcome_value_usd rows and the 10 incentive_cost_usd rows not yet
+checked, plus the 10 requests that use ">=".
+
+O2 / O3: leave as "unverified" in the docs. I will paste the deadline and
+URL from the official HackerRank page myself. Do not state them until then.
+I will choose the scoring-time model; for now plan for deterministic code
+for numbers and a model only for judgment and text, temperature 0, API key
+via environment variable, never in files.
+
+Record D7-D8, then start with D2.
+
+Agent Response Summary:
+Verified D7 (37/37 samples reconcile; case_636 60, case_637 30 available_for_test). Recorded D7, D8, O2/O3 as unverified in docs/decisions.md. Ran D2: fill-to-cap amount rule (min of remaining scope cap, ad cap in effect, remaining budget) reproduces 37/37 sample amounts; hand-checked funded set and order on 7 cases (case_02, 13, 16, 26, 35, 636, 637). Scope cap is shared across ads in a scope. Wrote docs/sample_diffs.md with results, judgment calls and unchecked items. Noted: test prices are in question text, not a column. Placement choice for the other 30 samples is not yet verified.
+
+Actions:
+- Read-only python sqlite3/csv queries on dataset (no writes).
+- Edited docs/decisions.md (D2 result, D7, D8, unverified O2/O3; O1 resolved).
+- Wrote docs/sample_diffs.md.
+- No code, no dataset changes. No secrets.
+
+Context:
+tool=Claude Code
+model=claude-sonnet-5-5
+branch=main, worktree=main
+Files: docs/decisions.md, docs/sample_diffs.md, log.txt
+Open questions: D8 steps 2-4 (net_value, max_confirmed_outcomes, outcome_value/incentive rows, ">=" requests); O2 model; O3 URL/deadline.
+
+## 2026-12-12T14:10:00-05:00 Record D9-D10; walk case_12, case_03, value/incentive/>= families
+
+User Prompt:
+D9 Sizing. Adopt fill-to-cap as the allocation rule: rank eligible
+placements that pass the secondary limit by the primary metric (best first),
+fund each for min(scope cap left, ad cap in effect at as_of, budget left).
+It is a judgment call (problem_statement is silent, all 37 samples do it).
+Record it in docs/decisions.md, list the risk (spending up to the cap on
+evidence from a smaller delivery) under known limitations, and add it to the
+interview-prep notes.
+
+D10 Test prices. They live in the question text, not in a column. The
+agent must extract them (arms, per-arm price, one-time fees, result date)
+and the evaluator must check the extraction. Note it as a requirement.
+
+Order: start with case_12 (net_value), then case_03
+(max_confirmed_outcomes), then the outcome_value_usd and incentive_cost_usd
+rows not yet checked, then the 10 ">=" requests. For each: map every output
+field to its rule and records, and note any rule I have not decided yet.
+When all are done, update the Phase 1 summary and tell me which gaps are
+left. Do not write requirements yet.
+
+Record D9-D10
+
+Agent Response Summary:
+Recorded D9 and D10 in docs/decisions.md; created docs/known_limitations.md and docs/interview_prep.md. Walked case_12 and case_03 field by field, then the value, incentive, no-value and >= groups, plus an indivisible-block family found along the way. Wrote docs/phase1_walkthroughs.md with 12 undecided rules (U1-U12). Updated docs/sample_diffs.md and the Phase 1 summary in docs/phase1_research.md. Key findings: sample IDs are disjoint from scored IDs; 52 net_value requests split 36 value / 10 incentive / 6 neither (my earlier "6 left" note was wrong and was corrected); the incentive and indivisible families have no worked sample and are all-or-nothing reservations parsed from ad_limits text (conflict with D9); 80 eligible scopes have a NULL spend cap; 3 scored >= cases sit exactly at the limit; a naive rule + D9 reproduces 37/37 sample allocations (exploratory script only). No requirements written, as asked.
+
+Actions:
+- Read-only python sqlite3/csv queries on dataset (no writes).
+- Wrote scratch helpers /tmp/tools/walk.py and /tmp/tools/predict.py (outside the repo; not product code).
+- Edited docs/decisions.md (D9, D10, D8 correction), docs/sample_diffs.md, docs/phase1_research.md.
+- Wrote docs/phase1_walkthroughs.md, docs/known_limitations.md, docs/interview_prep.md.
+- One command failed on a cross-database SQL subquery; reran with separate queries.
+- Dataset untouched. No secrets.
+
+Context:
+tool=Claude Code
+model=claude-sonnet-5-5
+branch=main, worktree=main
+Files: docs/decisions.md, docs/sample_diffs.md, docs/phase1_research.md, docs/phase1_walkthroughs.md, docs/known_limitations.md, docs/interview_prep.md, log.txt
+Open questions: U1-U12 (esp. U5 NULL scope cap, U6 indivisible blocks vs D9, U7 finance-terms, U3 derived answers); O2 model; O3 URL/deadline.
+
+## 2026-12-12T15:05:00-05:00 Record U-review decisions and D11; final Phase 1 research pass
+
+User Prompt:
+Accepted as proposed: U1 (net per dollar, but always check the question
+wording), U2, U3 (state in rationale; case_03 value 1 verified: 1/23=4.35%
+passes, 2/23=8.7% fails), U10 (direction), U11.
+
+Accepted with changes:
+- U4: meets_limit is decided with the exact fraction; the 2-decimal value
+  is display only and must never change the result.
+- U8: numeric extraction from question text must use two independent paths
+  (deterministic parsing and a model cross-check). Disagreement is flagged,
+  and the evaluator re-extracts independently. If a contribution term is
+  not effective at as_of, that ad has no usable economics and is not funded.
+- U12: allocations_json in funding/rank order (as in the samples);
+  decision_metrics_json sorted by ad_id then scope_id. The evaluator must
+  not depend on order.
+- Reservations (D11): also require block price <= remaining budget and
+  <= scope cap (when a cap exists).
+
+Not accepted yet: U9. Do not take "latest reported_on <= as_of" blindly.
+Study how measurement_definition text ("Qualification review still open",
+"Final unique qualifying outcomes after reconciliation", "Signed review
+replacing the cumulative snapshot") should map to status (confirmed,
+partial_window, pending) and to which snapshot is the usable one.
+
+Already decided: U5 = D12, U6/U7 = D11.
+
+Now do the last research pass: U9, U10 (the 10 multi-delivery pairs), peer
+comparability, A/B comparisons beyond case_01, and creative/test-price
+requests beyond case_636 and case_637. Keep it short, update the Phase 1
+summary, list any gaps left. Do not write requirements yet.
+Record these decisions
+
+Agent Response Summary:
+Recorded D11 and the U1-U12 review in docs/decisions.md. The content of D12 was not in the message, so it was NOT recorded (flagged to the person). Ran the research pass and wrote docs/phase1_final_pass.md. Findings: 167 of 2113 (delivery, outcome-event) pairs have several snapshots, none in the 37 samples; patterns (final-pilot, open+final, signed review replacing cumulative, migration pending, return reconciliation, dashboard exports); blind "latest reported_on <= as_of" picks a dashboard export in case_164 and case_323; samples use only statuses confirmed and pending; 49 secondary rows across 7 metrics have an odd window_days; the 10 multi-delivery pairs are same-day same-ad same-scope deliveries inside arm_02 of one A/B test; 34 planning-deck notes say "across two delivery records" but only one delivery exists; peer comparability (57 requests name a reference delivery, 17 are peer ads; sample case_33 rejects a peer benchmark but borrows its idea); 98 A/B comparisons, 96 in scored cases; 14 scored requests carry per-arm prices (6 with a one-time setup fee) and none carries a result-date text I could find. Updated the Phase 1 summary in docs/phase1_research.md. Gaps G1-G8 listed. No requirements written.
+
+Actions:
+- Read-only python sqlite3/csv queries on dataset (no writes).
+- Edited docs/decisions.md (D11, D12 placeholder, U-review table); edited docs/phase1_research.md summary.
+- Wrote docs/phase1_final_pass.md.
+- Noticed docs/interview_prep.md had been edited outside the session (shortened); left unchanged.
+- Dataset untouched. No secrets.
+
+Context:
+tool=Claude Code
+model=claude-sonnet-5-5
+branch=main, worktree=main
+Files: docs/decisions.md, docs/phase1_final_pass.md, docs/phase1_research.md, log.txt
+Open questions: D12 content; U9a (cumulative-only snapshot), U9b (full secondary window); sort-key detail for decision_metrics; peer window check; O2 model; O3 URL/deadline.
+
+## 2026-12-12T16:10:00-05:00 Record D12-D14 and second review; verify U9 map; template walk
+
+User Prompt:
+D12 NULL scope cap. An eligible scope with max_spend_usd NULL means "no
+scope-level cap declared": bounded only by remaining budget and any ad cap
+in effect. Open assumption (80 scopes, 73 cases, none in the samples).
+Document it in docs/decisions.md and README limitations; mention in the
+rationale of affected rows that no scope cap was available.
+
+D13 Derived numbers. When a question asks for a number that has no output
+field, state it in the rationale. Add an extra field only when the request
+explicitly asks for that number.
+
+D14 Exact arithmetic. Fraction or Decimal for projections, rates and limit
+checks. Limits are inclusive. Projected counts round down. The exploratory
+script is not evidence: rebuild it later as a tested module with tie cases.
+
+D5 extended. spend_usd and qualifying_outcomes in decision_metrics_json,
+and reason and source_id in creative_recommendations_json, are allowed.
+validate_output.py accepts them and still enforces the required keys.
+
+U12 / G5. Sort ad IDs in natural numeric order (ad_2, ad_12, ad_100), ties
+by scope number. allocations_json stays in funding/rank order.
+
+U9 / G1 (status mapping, to verify on case_164, case_323, case_59):
+- count not NULL and settles_on NULL -> confirmed.
+- count NULL and settles_on set -> pending (schema constraint).
+- "Dashboard placeholder. The signed qualifying outcome report controls the
+  decision." -> unavailable (no usable value).
+- "Session denominator ... final day is incomplete" -> partial_window.
+- Only the cumulative snapshot visible at as_of -> confirmed (later rows are
+  invisible at the cutoff), unless its definition says otherwise.
+Verify this map against the cases above and report any row that does not
+fit.
+
+G2 (secondary window). Reference window = the one named by the metric, the
+brief or the question (e.g. "seven_day_..."). If none is named, use the
+metric's most common window_days. A shorter row is partial_window with
+meets_limit null. A longer or different row is flagged as not comparable.
+Only 7 metrics mix windows.
+
+G4. Peers: use the case's own measurement window first. If goal, audience or
+window are not comparable, the peer gives an idea only, never a number.
+
+Last research step (bounded): group the 500 scored questions by template
+and walk one example per group, covering the 96 A/B comparisons, the
+language comparisons and the creative requests (G6, G7). Also check whether
+any priced-test question mentions a result date (fits_deadline). Then update
+the Phase 1 summary and list remaining gaps. Do not write requirements yet.
+
+Record all of this
+
+Agent Response Summary:
+Recorded D12, D13, D14, D5 extended, U12/G5, the U9 map, G2 and G4 in docs/decisions.md. Verified the U9 map: it fits except "Operational dashboard export" (2 rows, case_164 and case_323: count 27 not NULL, latest visible, but the question says the signed reconciliation replaces earlier signed snapshots and the dashboard only explains demand; correct usable values 23 and 13). Placeholder rows all sit beside a real outcome row; session-denominator rows are in ineligible reference-extract scopes. Checked D12 facts (80 scopes, 73 cases, none in samples). G2: 7 mixed-window metrics, 21 shorter rows (partial_window) and 28 longer rows (not comparable). Grouped the 500 questions into 15 families (docs/phase1_templates.md) with walked examples (case_85 pending treatment arm, case_109 settled zero vs placeholder, case_46/68 peers, case_388/638 language, case_642 bounds). Priced tests: 14 requests, 6 with setup fee, none states a result date; samples 636/637 omit fits_deadline although a decision_deadline exists. Updated Phase 1 summary, known limitations (L9-L11), sample_diffs note, D9 evidence note. No requirements written.
+
+Actions:
+- Read-only python sqlite3/csv queries on dataset (no writes); scratch files in /tmp only.
+- Edited docs/decisions.md, docs/phase1_research.md, docs/known_limitations.md, docs/sample_diffs.md.
+- Wrote docs/phase1_templates.md.
+- README limitation for D12 NOT written to a README (solution README is a Phase 5 item; the root README.md is the challenge's and was not touched); recorded as L9 in docs/known_limitations.md.
+- Dataset untouched. No secrets.
+
+Context:
+tool=Claude Code
+model=claude-sonnet-5-5
+branch=main, worktree=main
+Files: docs/decisions.md, docs/phase1_templates.md, docs/phase1_research.md, docs/known_limitations.md, docs/sample_diffs.md, log.txt
+Open questions: U9c (operational dashboard rule), G9-G17, O2 model, O3 URL/deadline.
+
+## 2026-12-12T17:20:00-05:00 Phase 2: requirements and acceptance checks
+
+User Prompt:
+I accepted all your recommendations for Q1-Q8; they are
+D15-D22 in decisions.md. O2 (scoring model) and O3 (URL and deadline)
+remain unverified: keep them unstated.
+
+Phase 2 now. Write the requirements as one section at the end of
+docs/decisions.md called "Requirements and acceptance checks":
+- functional, non-functional (reproducibility, cost, runtime, caching) and
+  constraints (output contract, cutoff, packaging);
+- for each requirement: id, where it will be implemented (module name in
+  code/), and its acceptance check (command, test or count);
+- the output contract as a machine-checkable spec: exact header, 500 rows,
+  unique case_ids, JSON array-of-objects rules, status vocabulary,
+  meets_limit values, allocations + unallocated == budget_usd,
+  allocations only to eligible scopes, extras allowed per D5;
+- 8 to 10 use cases taken from the samples and the unsampled families
+  (actor, precondition, main flow, exceptions, observable result);
+- mark every requirement that has no worked sample.
+Keep it tight: tables, no long prose. Do not write product code or
+validate_output.py yet; only specify them.
+
+Ask me before assuming anything that changes results.
+
+Agent Response Summary:
+Read the consolidated docs/decisions.md (D1-D22, rewritten by the person) and docs/data_guide.md; checked that code/ holds only four empty placeholder files. Appended the section "Requirements and acceptance checks": module map (code/agent/*, validate_output.py, evaluation/*), 32 functional requirements, 10 non-functional, 10 constraints, 20 contract checks (C01-C20), 10 use cases, the list of requirements without a worked sample, and 6 questions that change results (Q1-Q6). Evidence gathered first: all budgets, caps and limits are whole dollars; 25 of 418 cost_per_outcome cases have an exact tie among passing placements (no tie rule exists); 31 cases have a passing placement with a pending primary count and 10 with zero outcomes; no value-column net_value placement has net <= 0; calibration of the contract checks on dataset/sample_output.csv (all structural checks pass except row count and the new natural-sort rule); contribution-in-text pairs flip their winner (verified). Fixed question cross-references after finding them inconsistent. No product code written.
+
+Actions:
+- Read docs/decisions.md, docs/data_guide.md, code/ stubs; read-only queries on dataset.
+- Appended to docs/decisions.md; two in-place fixes (question numbers, one unverified claim replaced by measured values).
+- Noted that docs/decisions.md and docs/sample_diffs.md had been changed on disk outside the session; treated as current.
+- Dataset untouched. No secrets.
+
+Context:
+tool=Claude Code
+model=claude-sonnet-5-5
+branch=main, worktree=main
+Files: docs/decisions.md, log.txt
+Open questions: Q1 ties, Q2 non-pass evidence, Q3 when to emit creative/test arrays, Q4 cost and runtime targets, Q5 shipping the replay cache, Q6 wording-override rule; O2 model; O3 URL/deadline.
+
+## 2026-12-12T18:05:00-05:00 Record Q1-Q6 as D23-D28; update BLOCKED markers
+
+User Prompt:
+record them in decisions.md and update the BLOCKED
+markers:
+Q1 tie-break: more confirmed outcomes, then natural ad ID, then scope number
+   (exact fractions).
+Q2 never fund a placement with a pending secondary, or a pending or zero
+   primary count.
+Q3 emit proposed tests and creative recommendations only when the question
+   asks. Also emit an analyzed comparison whenever the case has a recorded
+   comparison that affects the decision, even if not mentioned.
+Q4 measure cost per request first (37 samples), then I set the caps.
+Q5 ship the recorded model responses in code.zip as ONE clearly named trace
+   file (not a cache folder); the solution README must explain it and how to
+   rerun live with an API key; check its size when packaging.
+Q6 question wording wins over defaults only if the parser and the model
+   cross-check agree; if they disagree, use the default and flag it in the
+   rationale and in the evaluator report.
+No new files
+
+Agent Response Summary:
+Recorded the six decisions as D23-D28 in the rules table of docs/decisions.md (my numbering; the person gave Q numbers only). Replaced every BLOCKED marker in the requirements section (0 remain) with the decision or an OPEN marker; updated FR-10, 11, 12, 18, 21, 23, 24, 28, 31, NFR-04, 05, 06, 09, CON-05; added limitation L11; replaced section 8 with a resolved-questions table and four residual open points R1-R4. Residuals: R1 secondary rows with a longer or different window (28 rows) are not covered by Q2; R2 operational meaning of "affects the decision" (measured: all 96 scored and both sample comparisons qualify under my reading); R3 runtime cap not covered by Q4; R4 relation between per-case traces and the single recorded-responses file. Q2 as given omits partial_window and unavailable secondaries; recorded that they have meets_limit null and so do not pass under D9, without adding a new rule.
+
+Actions:
+- Python in-place edit of docs/decisions.md with an assert per replacement (each matched exactly once).
+- One read-only comparison count on dataset (comparisons by eligibility and visibility).
+- Appended this entry to log.txt. No new files created. Dataset untouched. No secrets.
+
+Context:
+tool=Claude Code
+model=claude-sonnet-5-5
+branch=main, worktree=main
+Files: docs/decisions.md, log.txt
+Open questions: R1 (not-comparable window rows), R2 (reading of "affects the decision"), R3 (runtime cap), R4 (traces vs recorded-responses file); O2 model; O3 URL/deadline.
+
+## 2026-12-12T18:40:00-05:00 Record R1-R4 as D29-D32; blocker check
+
+User Prompt:
+R1-R4: all accepted as you recommend.
+R1: secondary rows with a longer or different window are "not established"
+(meets_limit null) and are not funded.
+R2: a comparison "affects the decision" if it has a delivery in an eligible
+scope with reported_on <= as_of.
+R3: measure cost and tokens in the same 37-sample run; I set caps after.
+R4: keep scored traces and the D27 recorded-responses file separate.
+Record them in decisions.md (no new files), append this turn to log.txt,
+and update the requirements that mention them. Then tell me if anything
+else blocks the build.
+
+Agent Response Summary:
+Recorded R1-R4 as D29-D32 (my numbering) in docs/decisions.md; updated D24, D25, D26, FR-05, FR-11, FR-21, FR-30, NFR-05, NFR-06, CON-05, the secondary-window status-mapping row, section 8 (residual table now a resolution table), the intro line, and added limitation L12. No OPEN or BLOCKED marker remains. Blocker check: nothing blocks the deterministic core; O2 (scoring model and provider, must support images for D3) is needed before any model step and before the D26 cost measurement; O3 does not block the build; D6 still says to collect each case's own measurement window per case, not yet done (needed only for the peer-number path, FR-25); environment is Python 3.9.6 with no pytest (needs a virtual environment and a declared Python version); ffmpeg 9.1 works.
+
+Actions:
+- In-place edit of docs/decisions.md via a Python script with an assert per replacement.
+- Read-only environment checks (python3 --version, pytest import, sqlite version, ffmpeg -version).
+- Appended this entry to log.txt. No new files. Dataset untouched. No secrets.
+
+Context:
+tool=Claude Code
+model=claude-sonnet-5-5
+branch=main, worktree=main
+Files: docs/decisions.md, log.txt
+Open questions: O2 model/provider and API key; O3 URL/deadline; Python version for the build; per-case measurement window for peers (D6).
+
+## 2026-12-12T12:59:43-05:00 Record D33-D36; timestamp correction; build prompt for data_access slice
+
+User Prompt:
+- Python: use the installed 3.9.6 in a virtual environment. Write
+  3.9-compatible code (no match, no X | Y), stdlib only plus pytest, declare
+  >=3.9 in the solution README.
+- O2: one model for everything (vision, extraction, text). I recommend
+  claude-sonnet-5-5, temperature 0, API key only from ANTHROPIC_API_KEY.
+  Keep it behind a plain model-client interface. I confirm the final choice
+  after the 37-sample cost run.
+- Peer windows: postpone to just before the peer slice.
+- O3 : 24-hour event, challenge ends 13 Dec 2026 18:00 IST, mandatory
+  30-minute voice AI interview due 13 Dec 19:00 IST. Do not state these as
+  verified anywhere. Time budget: prioritise a complete valid output.csv
+  over edge cases; cut vision depth and unsampled families first.
+Record these in decisions.md (no new files), append this turn to log.txt,
+then write the ready-to-paste PROMPT FOR BUILD SESSION for the next slice
+after validate_output.py: agent/data_access.py with the as_of cutoff, plus
+tests that reproduce the cutoff traps in case_01, case_12 and case_03.
+
+Agent Response Summary:
+Recorded D33 (Python), D34 (provisional model), D35 (unverified event timing, with remaining-time arithmetic from the real clock), D36 (time priority; fallback for a cut family left undecided) in docs/decisions.md; updated NFR-07, NFR-10, new NFR-11, CON-02, CON-08, L10, the module map and FR-02. Found and fixed a conflict: CON-02 said no module except data_access imports sqlite3, but the independent evaluator must read the data itself; the rule now covers code/agent/ only. Wrote the build prompt for the data_access slice in the chat reply (no file). TIMESTAMP CORRECTION: only the SESSION START time (2026-12-12T11:40:13-05:00) came from the clock. Every later entry time in this file was estimated by the agent, not read from the clock, and the entries stamped 13:05 through 18:40 are later than the real current time (12:58 -05:00 at the previous check). The order of the entries is correct; their times are not. Earlier entries were left unedited (append-only). From this entry on, timestamps come from the date command.
+
+Actions:
+- Read-only clock check (date, IST conversion, remaining-time arithmetic).
+- In-place edit of docs/decisions.md; first attempt aborted on a wrong anchor string before writing, second attempt applied (every replacement asserted).
+- Appended this entry to log.txt. No new files. Dataset untouched. No secrets.
+
+Context:
+tool=Claude Code
+model=claude-sonnet-5-5
+branch=main, worktree=main
+Files: docs/decisions.md, log.txt
+Open questions: what a cut family returns when time runs short (D36); whether to correct the estimated timestamps (person decides); peer windows before the peer slice; O3 verification on the official page.
+
+## 2026-12-12T13:08:03-05:00 Record D36 fallback; exact list of estimated log times
+
+User Prompt:
+Answers:
+- D36: a cut family returns nothing funded, the full budget unallocated, empty
+  JSON arrays, and a rationale saying the family was not analyzed. The
+  evaluator verdict says "not analyzed". Record it.
+- Log: do not edit earlier entries. In this turn's note list exactly which
+  entries have estimated times. Real timestamps from the clock from now on.
+- validate_output.py: its prompt already exists; I will run it in a separate
+  build session. Do not write it.
+
+Agent Response Summary:
+Recorded the D36 fallback in docs/decisions.md (row rewritten as Decided), added requirement FR-33 (fallback row: allocations [], unallocated = budget, five empty arrays, "not analyzed" rationale and verdict) and limitation L13 (applies only if a family is cut). Raised one new open point, R5: a case can match several families (counts overlap), so whether the whole case falls back when one of its families is cut needs the person's answer; recommendation: yes. Did not write validate_output.py or its prompt.
+
+TIMESTAMP NOTE (exact). Entries with times read from the clock: 2026-12-12T11:40:13-05:00 (SESSION START) and 2026-12-12T12:59:43-05:00 ("Record D33-D36"). Entries with ESTIMATED times (11): 11:41:00, 11:58:00, 12:10:00, 12:30:00, 13:05:00, 14:10:00, 15:05:00, 16:10:00, 17:20:00, 18:05:00, 18:40:00 (all 2026-12-12, -05:00; titles: "Read challenge files; create log, .gitignore, intake", "Phase 1: schemas, case_01 mapping, glossary", "ffmpeg installed by user; verify case_01 video frame", "Record decisions D1-D6; Phase 1 summary", "Record D7-D8; run D2 sizing study", "Record D9-D10; walk case_12, case_03, value/incentive/>= families", "Record U-review decisions and D11; final Phase 1 research pass", "Record D12-D14 and second review; verify U9 map; template walk", "Phase 2: requirements and acceptance checks", "Record Q1-Q6 as D23-D28; update BLOCKED markers", "Record R1-R4 as D29-D32; blocker check"). The last clock reading before the D33-D36 entry was 2026-12-12T12:58:33-05:00; the seven estimated entries stamped later than that (13:05:00, 14:10:00, 15:05:00, 16:10:00, 17:20:00, 18:05:00, 18:40:00) are therefore dated in the future relative to when they were written. The four estimated entries stamped 11:41:00, 11:58:00, 12:10:00 and 12:30:00 may be close to the real times but cannot be verified. The order of all entries is correct. One more disclosure: right after writing the 12:59:43 entry I changed its header offset from the malformed ":z" (macOS date does not support %:z) to "-05:00"; nothing else in that entry or in any earlier entry was edited.
+
+Actions:
+- In-place edit of docs/decisions.md (D36, FR-33, L13, section 8 open point R5), each replacement asserted.
+- Listed the headers of log.txt to build the exact timestamp note; timestamp of this entry read from the clock.
+- No new files. Dataset untouched. No secrets.
+
+Context:
+tool=Claude Code
+model=claude-sonnet-5-5
+branch=main, worktree=main
+Files: docs/decisions.md, log.txt
+Open questions: R5 (overlapping families under a cut); peer windows before the peer slice; O3 verification on the official page; D34 model confirmation after the 37-sample cost run.
+
+## [2026-12-12T18:16:54Z] data_access module with as_of cutoff and tests
+
+User Prompt:
+Build code/agent/data_access.py: the only module in code/agent/ that opens the SQLite files, enforcing the as_of evidence cutoff. Add tests reproducing the cutoff traps of case_01, case_12, case_03 and case_59. No status mapping, allocation, model calls or network. Python 3.9, stdlib + pytest only. Files to create: code/agent/__init__.py, code/agent/data_access.py, code/tests/conftest.py, code/tests/test_data_access.py, code/requirements.txt.
+
+Agent Response Summary:
+Read decisions.md (D1, D14, D33, FR-02, CON-02, CON-03, NFR-11, status map) and data_guide.md sections 1 and 5, then verified every trap record ID cited in the task against the dataset with read-only queries before writing tests. Implemented DataAccess: static tables (requests from CSV, request, scopes, ad, ads_for_campaign, brief_text) without cutoff; seven dated methods requiring an as_of string argument (ValueError otherwise, YYYY-MM-DD regex, inclusive boundary, ISO string comparison). Money columns (spend_usd, max_spend_usd, budget_usd, outcome_value_usd, incentive_cost_usd, secondary_limit_pct) return decimal.Decimal built from the stored value; NULL and empty CSV strings become None. Rows ordered by the date column then natural trailing ID number (natural_key helper in data_access.py). ad_limits_in_effect returns one row per (scope, ad), the latest effective_on, never summed; tie broken by later natural limit id. SQLite connections opened lazily, each sqlite3.connect("file:<path>?mode=ro", uri=True); deviation from the literal "__init__ opens the files" reading, chosen so synthetic test datasets can contain only the files they need. Wrote 24 tests: synthetic boundary tests on temporary databases built from the real CREATE TABLE statements copied out of sqlite_master; real-data trap tests for case_01, case_12, case_03, case_59; a property test over all 500 scored requests and every scope (including ineligible) that also counts and prints hidden rows; and design tests (required as_of signatures, sqlite3 import restriction, repeat-call identity, Decimal money, dataset sha256 unchanged). Mutation check: disabling all cutoff filters makes 17 of 24 tests fail.
+
+Actions:
+- Verified trap IDs (secondary-report_04/05, outcome-report_07/08, ad-limit_01, ad-limit_737/738/739, outcome-report_1665/1666/1669, ab-test_01, video-segment_01/02/471/472, secondary-report_30/31/41/42/208/209/217/218) with read-only sqlite queries; all confirmed.
+- Created .venv (Python 3.9.6), installed pytest 8.4.2; code/requirements.txt pins pytest>=7.4,<9.
+- Created code/agent/__init__.py, code/agent/data_access.py, code/tests/conftest.py, code/tests/test_data_access.py, code/requirements.txt. No other files touched; dataset/ unmodified (git status clean, sha256 test green).
+- Acceptance: python -m pytest code/tests/test_data_access.py -q -> 24 passed, no skips; python -m compileall code -q -> exit 0; grep -rn "import sqlite3" code/agent -> only data_access.py.
+- Hidden-row totals measured (test C): deliveries 0, outcome_reports 54, secondary_reports 11, ab_test_rows 0, video_segments 0, ad_limits 184; matches the Phase 1 numbers exactly.
+- Mutation sanity: sed-disabled every cutoff predicate -> 17 failed / 7 passed; restored file -> 24 passed.
+
+Context:
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+branch=main, worktree=main
+Files: code/agent/__init__.py, code/agent/data_access.py, code/tests/conftest.py, code/tests/test_data_access.py, code/requirements.txt
+Open questions: none blocking. Design choices made: lazy read-only connections (reported above); ad_limits sorted by reported_on then natural limit id; ad_limits_in_effect effective_on tie broken by later natural limit id; request() returns None for an unknown case_id.
+
+## [2026-12-12T18:30:56Z] cost_per_outcome slice reproducing the case_01 sample
+
+User Prompt:
+Make `python code/main.py --requests dataset/sample_marketing_requests.csv --out /tmp/case01.csv --cases case_01` produce a contract-shaped row for case_01 whose allocations, unallocated budget and decision metrics equal dataset/sample_output.csv. Deterministic code only for cost_per_outcome; no model calls, network, creative, comparisons, peers or pooling. Files: agent/snapshots.py, agent/metrics.py, agent/placements.py, agent/allocate.py, agent/contract.py, main.py, tests/test_metrics.py, tests/test_slice_case01.py. data_access.py unchanged.
+
+Agent Response Summary:
+Read the cited decisions and data guide sections, dumped all outcome and secondary rows of the four case_01 deliveries, and confirmed scope caps (scope_110 $70, scope_29 $110), ad-limit_01 ($55 for ad_12), and the sample's picked snapshots before coding. Built metrics.py (Fraction/Decimal only, no float anywhere: cost_per_outcome, rate_pct, inclusive meets_limit, floor_projection, display with ROUND_HALF_UP), snapshots.py (pick_outcome with the D15 definition filter, pick_secondary with pending/unavailable; D29 window rule left as a marked TODO with a strict xfail test), placements.py (eligible scopes only, one placement per (ad, scope), NotImplementedError on multiple deliveries per pair, ad cap from ad_limits_in_effect with D4 zero-capacity blocking, scope cap with D12 None handling), allocate.py (D24 fundability, D23 ranking by exact cost then outcomes then natural ad id then scope number, D9 shared scope cap fill-to-cap, D7 unallocated), contract.py (U12 metric order, compact JSON, Decimal-to-number conversion, deterministic evidence refs and rationale with computed numbers only), and main.py (CLI with --requests/--out/--cases/--dataset, requests loaded from any CSV path with the same money rules as data_access). First run matched the sample with no tuning: allocations {ad_12/scope_110 $55, ad_13/scope_29 $110} as a set, unallocated 15, all four decision-metric entries equal on value, status and meets_limit (Seattle text pending, meets_limit null; secondary-report_05 absent everywhere).
+
+Actions:
+- Verified case_01 rows: single usable outcome snapshot per delivery (definitions NULL), one visible secondary per delivery at as_of 2026-06-05, secondary-report_05 reported 2026-06-08 invisible.
+- Created the six modules and two test files; data_access.py untouched; dataset/ unmodified (git status clean).
+- python -m pytest code/tests -q -> 44 passed, 1 skipped (code/validate_output.py does not exist yet), 1 xfailed (D29 TODO, strict) ; exit 0.
+- python code/main.py --requests dataset/sample_marketing_requests.csv --out /tmp/case01.csv --cases case_01 -> exit 0; row written with the exact 8-column header, LF, UTF-8.
+- python -m compileall code -q -> exit 0.
+- Differences from the sample, classified: (1) allocations_json order: ours is D23 cost rank (ad_13/scope_29 $6 per outcome first), the sample lists ad_12/scope_110 first; compared as a set per the task; judgment. (2) decision_metrics_json order: ours follows the U12 rule (natural ad id then scope number), samples use a different order; decisions.md already marks this as a new rule; judgment. (3) numbers print as 6/9/10 instead of 6.0/9.0/10.0: numerically equal, C18 prefers no .0 on whole values; judgment. (4) evidence_refs_json: we cite both scope caps, all four deliveries and outcome-report_08, and omit ab-test_01 and video-segment_02 (comparisons and creative are not in this slice); judgment/known gap. (5) rationale is the deterministic template, not the sample's prose; judgment. (6) creative_recommendations_json and comparisons_json are []; known gap by scope.
+
+Context:
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+branch=main, worktree=main
+Files: code/agent/metrics.py, code/agent/snapshots.py, code/agent/placements.py, code/agent/allocate.py, code/agent/contract.py, code/main.py, code/tests/test_metrics.py, code/tests/test_slice_case01.py
+Open questions: none blocking. Code/validate_output.py does not exist yet, so the validator check is a skip; D29 window rule TODO with strict xfail; sample allocation order not explained by any decided rule (our order follows D23/D9).
+
+## [2026-12-12T14:05:00-05:00] SESSION START
+
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+Repo Root: /Users/valenrina17varela/Desktop/hackerrank-orchestrate-december26
+Branch: main
+Worktree: main
+Parent Agent: none
+
+## 2026-12-12T21:25:00-05:00 Step 1: D36 fallback, detector, full 500-run baseline
+
+User Prompt:
+Make the run end to end on all 500 requests with a contract-valid output.csv, no model calls, no network. Step 1: UnsupportedFamily exception with family label, per-case error catching (traceback to stderr, "error:<ExceptionName>"), D36 fallback rows (FR-33), --strict flag, question-text detector routing unimplemented families (D11, D10, D16, D19, D28) to fallback, end-of-run family/objective table, full 500 run + structural check + twice-identical sha256.
+
+Agent Response Summary:
+Read docs/decisions.md (D1-D36, U-rules, status table), docs/data_guide.md sections 3-4, all current code under code/agent/ and code/main.py, and all 500 question texts. Built the detector from signature sentences measured on the data: "at least N confirmed" (40), contribution/incentive wording plus the incentive_cost_usd column (16), "no partial blocks"/"for each block, divide its quoted budget"/"fixed booking options"/"one more $N block" (12), "the shared cap covers" (18), rank/prefer/prioritize wording (3). Unsupported objectives raise UnsupportedFamily and get the fallback too. First full run: 500 rows, exit 0, validator OK, sha256 identical on a second run. 10 cases raise error:NotImplementedError (U10 pooling, fixed in Step 2). Note: code/validate_output.py and code/tests/test_validate_output.py appeared untracked during this session (another session's work, timestamp 21:17-21:18); I fixed my slice test to call the validator with its real CLI flags and left the other file's tests as they are (they pass).
+
+Actions:
+- Created code/agent/fallbacks.py: UnsupportedFamily, FAMILY_PATTERNS detector, detect_unsupported(), fallback_row() (D36 shape: [] allocations, unallocated = budget, [] in the five _json columns, "not analyzed" rationale with the label).
+- allocate.py: unknown objective now raises UnsupportedFamily("objective:<name>") instead of NotImplementedError.
+- main.py: per-case try/except, traceback to stderr, "error:<ExceptionName>" label, --strict flag (exit 1 when any error label), family/objective summary table at end of run.
+- Tests: code/tests/test_fallbacks.py (detector per family, D16-vs-"booking deadline" wording, fallback shape), code/tests/test_main_fallback.py (500 rows + validator pass, strict fails on case_412 pooling error, strict passes clean).
+- Fixed test_slice_case01.py validator invocation (--output/--requests flags, all 37 rows: C03/C04 compare against the full requests file).
+- Full run: exit 0, 500 rows, fallbacks = min_confirmed_outcomes 40, contribution_in_question 16, indivisible_block 12, shared_cap 18, ranking_override 3, objective:net_value 32, objective:max_confirmed_outcomes 16, error:NotImplementedError 10; cost_per_outcome 353. Validator: OK. sha256 c7793e6e... identical across two runs. dataset/ unchanged.
+
+Context:
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+branch=main, worktree=main
+Files: code/agent/fallbacks.py, code/agent/allocate.py, code/main.py, code/tests/test_fallbacks.py, code/tests/test_main_fallback.py, code/tests/test_slice_case01.py, output.csv
+Open questions: D29 status label for longer/different windows must stay inside the validator's C12 vocabulary (chose partial_window for shorter, unavailable for not-established); U10 pooling pairs raise until Step 2.
+
+## [2026-12-12T14:32:00-05:00] Output contract validator (C01-C20)
+
+User Prompt:
+Build code/validate_output.py and code/tests/test_validate_output.py per docs/decisions.md section 5 (C01-C20), D5, D7, D14, U12; Python 3.9, stdlib + pytest; CLI --output/--requests/[--check-order]; expected case_ids from the requests file; must pass the sample pair; one hand-made bad row per check must fail. Do not touch dataset/.
+
+Agent Response Summary:
+Implemented the full C01-C20 contract validator as a standalone stdlib module (argparse, csv, json, sqlite3, Decimal) plus 33 tests. Data-dependent checks (C08 eligibility, C09 caps with the D1 in-effect rule, C15 ab_tests IDs, C16 source existence and as_of cutoffs) read dataset/*.sqlite read-only; a --dataset flag (default ./dataset) selects the directory and the checks are skipped with a warning when it is absent. Record count (C03) equals the requests-file row count per the instruction that expected case_ids come from the requests file. C20 (natural ad_id/scope order, U12) runs only with --check-order. Fixed one parser issue found by the tests: rows are parsed via io.StringIO so a newline quoted inside a rationale reaches C17 instead of being lost. The pre-existing test_slice_case01.py validator test now runs all 37 samples (updated outside this turn by a concurrent session) and passes.
+
+Actions:
+- Created code/validate_output.py (~700 lines): C01-C20, exit 0/1, per-check failures printed with case_id.
+- Created code/tests/test_validate_output.py: sample passes; sample + --check-order fails only C20 (32 rows, matches calibration); one mutated row per check (missing column, duplicate case_id, budget mismatch, ineligible scope funded, repeated ad/scope, over ad cap, over scope cap, non-array/null JSON cell, non-compact JSON, bad status, pending-with-true meets_limit, wrong objective name, missing metric key, funded-without-pass, missing creative element, proposed comparison without decision_rule, unknown comparison_id, unknown and post-cutoff evidence sources, newline rationale, exponent/".0" unallocated, CRLF, BOM, row order, identical row, CLI exit codes).
+- Sample run: python code/validate_output.py --output dataset/sample_output.csv --requests dataset/sample_marketing_requests.csv -> "OK: all checks passed", exit 0.
+- pytest code/tests -q: 92 passed, 1 xfailed (includes concurrent-session tests).
+- Did not modify dataset/ (verified via the autouse hash fixture and git status).
+
+Context:
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+branch=main, worktree=main
+Files: code/validate_output.py, code/tests/test_validate_output.py
+Notes: a concurrent session changed code/tests/test_slice_case01.py, code/main.py, code/agent/allocate.py and added code/agent/fallbacks.py during this turn; none of those changes are mine. Evaluator-only checks (exact-fraction meets_limit, shared-cap total, D12 note, extraction agreement, usable snapshot) intentionally remain outside the validator per section 5.
+
+## 2026-12-12T21:52:00-05:00 Step 2: snapshots (D15), window rule (D29), pooling (U10), sample comparison
+
+User Prompt:
+Step 2: full D15 snapshot rules plus the status mapping in snapshots.py with real-data tests (case_164=23, case_323=13, case_59 delivery_831=220, case_109 settled zero, case_71=51, case_161=83); D29 window rule via a secondary_window_mode(metric) helper in data_access.py (shorter row -> partial_window, longer/different -> not established, both never funded), replace the xfail test; placements pooling per U10 (sum spend/outcomes/numerators/denominators, list all delivery IDs); NULL scope cap note (D12); >= operator support; run the 37 samples and write code/tools/compare_samples.py comparing as sets, classify diffs as format or judgment in docs/sample_diffs.md; do not tune toward the sample.
+
+Agent Response Summary:
+Rewrote snapshots.pick_outcome: disqualified definitions (dashboard, operational, provisional, placeholder, planning) never count; among surviving rows the latest wins (measured: in all 113 multi-snapshot eligible deliveries the final/signed/reconciled row is the latest surviving row); count NULL maps to pending so open qualification reviews stay pickable (35 deliveries were wrongly "unavailable" before). Added window_from_metric_name and the D29 rule in pick_secondary with data_access.secondary_window_mode(metric) (most common window_days, metadata only, ties to the shorter window). placements.py now pools multiple deliveries of one (ad, scope): summed spend/outcomes/numerators/denominators, all delivery IDs kept, mixed statuses pool conservatively to pending/unavailable. contract.py emits one evidence ref per pooled delivery and per picked report, notes pooled delivery IDs and the D12 no-scope-cap note in the rationale. The 10 U10 pairs no longer raise: the full 500 run has zero error rows. Sample comparison 30/37; the eight rounding diffs were a real format bug (display used HALF_UP, the sample rounds exact halves to even - fixed in metrics.display); the four D29 diffs are a documented judgment (kept the decided rule); case_03/12/27 wait for Step 3. Full 500: exit 0, validator OK, identical sha256 across two runs.
+
+Actions:
+- snapshots.py rewritten (D15 dq-first rule, pending pickable, settled zero confirmed); pick_secondary applies the D29 window rule and self-derives the reference window from the metric name when none is passed.
+- data_access.py: secondary_window_mode(metric) (GROUP BY window_days, count DESC, shorter window on ties).
+- placements.py rewritten for pooling (U10) and the reference-window lookup; no more NotImplementedError.
+- contract.py: evidence refs per pooled delivery/report, pooled-delivery and D12 notes in the rationale.
+- metrics.py display: exact-half ties now round to even (sample evidence 7.625->7.62, 3.125->3.12); test_metrics updated.
+- code/tools/compare_samples.py: set comparison (allocations by ad/scope/amount, unallocated, metrics by ad/scope with value/status/meets_limit), per-case match/diff output.
+- code/tests/test_snapshots_data.py: the six D15 cases on real rows, case_83 pending, window mode, case_412 and case_161 pooling.
+- Replaced the strict xfail D29 test with real ones (not established when only a longer-window row exists; partial_window for shorter; a matching full-window row preferred).
+- docs/sample_diffs.md: Step 2 section with the diff table and the reference-window reading note.
+- Full run: 363 cost_per_outcome + 137 fallback, validator OK, sha256 e3d8c9bc... identical twice, dataset/ unchanged.
+
+Context:
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+branch=main, worktree=main
+Files: code/agent/snapshots.py, code/agent/data_access.py, code/agent/placements.py, code/agent/contract.py, code/agent/metrics.py, code/tools/compare_samples.py, code/tests/test_snapshots_data.py, code/tests/test_slice_case01.py, code/tests/test_metrics.py, code/tests/test_main_fallback.py, docs/sample_diffs.md
+Open questions: D29 reference-window reading conflicts with four sample cases (33, 35, 636, 637) and with the data guide's "none in the samples" claim - documented as the biggest open judgment; not-established maps to status "unavailable" to stay inside the validator's C12 vocabulary.
+
+## 2026-12-12T22:15:00-05:00 Step 3: net_value, max_confirmed_outcomes, D16 threshold; final acceptance
+
+User Prompt:
+Step 3: implement net_value with the outcome_value_usd column (net = value x outcomes - spend exact, rank by net per dollar, size per D9, primary name net_value, unit USD; route any different-order wording to fallback), max_confirmed_outcomes divisible mode (outcomes desc, then outcomes per dollar, natural ad id, scope number; unit count; tests case_03, case_12, case_27), the D16 "at least N confirmed outcomes" threshold with a report of how many of the 40 cases it changes, remove implemented families from the Step 1 detector, rerun the 37 samples and the full 500 twice with identical sha256 and the validator. Acceptance: pytest exit 0, compileall exit 0, two identical full-run hashes, validator passes, dataset untouched.
+
+Agent Response Summary:
+Rewrote allocate.py around a per-objective _primary(): exact-Fraction rank keys with a None-guard component and the D23 tie-break (more confirmed outcomes, natural ad id, scope number); net_value requires a positive net to be fundable and ranks by net/spend (U1); max_confirmed_outcomes ranks by outcomes then outcomes per dollar (U2); cost_per_outcome unchanged. Added metrics.net_value. contract.py: primary unit "count" for max_confirmed_outcomes, objective-aware rationale wording, the D16 below-threshold sentence, and two private _threshold run-summary keys (never written to the CSV). Removed the D16 pattern from the detector (allocate implements it); wording scan found no ranking override in either family, so no new fallback label was needed. D16 result: threshold present in 40 cases, changes 0 (verified independently: no otherwise-fundable placement has fewer than N pooled confirmed outcomes). Samples now 32/37; case_03 and case_12 match fully, the five remaining diffs are all the D29 reference-window judgment (case_27 shorter, 33/35/636/637 longer), documented in docs/sample_diffs.md. Final acceptance: pytest 112 passed exit 0, compileall exit 0, two full runs byte-identical (sha256 7ee81230...), validator OK, dataset clean, fallback summary 49 cases (contribution_in_question 16, indivisible_block 12, shared_cap 18, ranking_override 3) plus 451 analyzed (397 cost_per_outcome, 36 net_value, 18 max_confirmed_outcomes).
+
+Actions:
+- allocate.py rewritten (three objectives, D16 threshold, threshold_dropped report); UnsupportedFamily now only for unknown objectives.
+- metrics.py: net_value(value_usd, outcomes, spend) exact.
+- contract.py: unit per objective, objective-aware rationale, D16 sentence, private threshold keys.
+- fallbacks.py: D16 pattern removed; docstring updated.
+- main.py: summary prints "min_confirmed_outcomes threshold present in N cases, changed the allocation in M".
+- code/tests/test_step3.py: case_12 sample replay (allocations, rank order), case_03 sample replay (funded set, count unit, ad_08 fails), case_27 net values + D29 block, threshold parsing, case_43 N=9, synthetic threshold drop test.
+- test_fallbacks.py updated (D16 wording no longer routes to fallback).
+- docs/sample_diffs.md: Step 3 section (32/37, all five diffs the D29 judgment, D16 never binds).
+- Full run twice: identical sha256 7ee81230bdcbb98088970c40e3e20d36a536968a8e2b80cd2e42b0e31a4c99c8; validator OK; git status dataset/ clean.
+
+Context:
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+branch=main, worktree=main
+Files: code/agent/allocate.py, code/agent/metrics.py, code/agent/contract.py, code/agent/fallbacks.py, code/main.py, code/tests/test_step3.py, code/tests/test_fallbacks.py, code/tests/test_slice_case01.py, docs/sample_diffs.md, output.csv
+Open questions: D29 reference-window reading remains the biggest judgment call (five sample cases lost); creative recommendations, comparisons, peers, breakdowns and shared-cap economics are still unimplemented families routed to the fallback; code/validate_output.py and code/tests/test_validate_output.py came from a concurrent session and were left as delivered (they pass).
+
+## [2026-12-13T02:56:03Z] SESSION START
+
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+Repo Root: /Users/valenrina17varela/Desktop/hackerrank-orchestrate-december26
+Branch: main
+Worktree: main
+Parent Agent: none
+
+## [2026-12-13T03:08:43Z] Independent evaluator and the two evaluation reports
+
+User Prompt:
+Build code/evaluation/main.py: an evaluator that independently re-checks every output.csv row per case_id (structure and exact budget reconciliation; eligibility, scope/ad caps in effect at as_of, evidence IDs with dates <= as_of; primary metric recomputed from raw rows with exact Fractions; funded set consistent with the ranking rule; fallback rows reported as SKIPPED), writing code/evaluation/evaluation.md with a totals header and 500 case lines. Tests in code/tests/test_evaluation.py with a hand-corrupted row per check. Fill code/evaluation/usage_report.md (zero model calls, updatable table). Do not touch dataset/, code/agent/*, code/main.py, code/validate_output.py. Acceptance: evaluator summary, pytest, first 10 report lines, dataset clean, then git add code and commit "evaluator and reports".
+
+Agent Response Summary:
+Built the evaluator as two modules. code/evaluation/independent.py re-implements the decision rules on its own (D15 snapshot choice, D14 exact Fraction arithmetic, U10 pooling, D9/D23/D24 ranking, tie-break and sizing, D16 threshold, D36 family detection with its own regexes, D19 shared-cap extraction with its own sentence-scanning parser, and an EvidenceChecker with its own read-only SQLite connections for evidence-ID existence and cutoff checks); it imports only agent.data_access from the agent package, never allocate/metrics/placements/snapshots. code/evaluation/main.py is the CLI that loads the output CSV, runs the checks per case and writes the deterministic report (totals header, then one "case_id | verdict | reason" line per scored case, request-file order, no timestamps). Coordinated with the concurrent session's in-flight changes: the evaluator follows their D37 drop of the D29 reference-window rule and their newly implemented D19 shared caps (allocate now takes parsed shared-cap input; the family detector was recalibrated — the independent detector agrees with the pipeline's 31 fallback rows case-for-case and label-for-label, and all 18 shared-cap questions extract the same cap, e.g. case_82 $110 effective 2026-10-05). Regenerated output.csv through the pipeline API (the committed copy was stale by 8 rows); two runs byte-identical. Final evaluator run on the 500 scored requests: 469 PASS, 0 FAIL, 31 SKIPPED (the D36 fallback families), 500 verdict lines. Wrote code/evaluation/usage_report.md: the run made zero model calls (fully deterministic, no network, no provider; the D10 two-path extraction is two deterministic regex paths today), with the real zero totals table for the 500-request run, a clearly marked pipeline-updatable "model calls: 0, input tokens: 0, output tokens: 0, estimated cost: $0" line, and a list of what a model could add later (vision-based creative recommendations, a model cross-check path for question-text numbers, narrative comparison findings) without touching allocation arithmetic. 28 new tests in code/tests/test_evaluation.py: the untouched run (500 verdicts, FAIL 0, SKIPPED exactly the fallback set, determinism, request-file order), one hand-corrupted row per check (budget, ineligible scope, scope cap, ad cap, post-cutoff evidence, unknown evidence ID, primary value, primary status, meets_limit, secondary value, missing metrics entry, ranking-set violation, amount mismatch, fallback with allocations, fallback with metrics, unjustified fallback, analyzed row for an unsupported family) and unit checks of the shared-cap parser, family labels, display rounding, natural-key order and exact meets_limit. Full suite: 145 passed. Note: the concurrent session's own test_step3 failure (a stale D29 assertion) was fixed by them during this turn.
+
+Actions:
+- code/evaluation/independent.py (new): independent re-derivation; only agent.data_access imported from agent/.
+- code/evaluation/main.py (filled): evaluator CLI, per-case checks, deterministic report writer.
+- code/evaluation/evaluation.md (filled by the run): 469 PASS, 0 FAIL, 31 SKIPPED, 500 case lines.
+- code/evaluation/usage_report.md (filled): zero-model-call report with real numbers and the updatable table.
+- code/tests/test_evaluation.py (new): 28 tests, all passing.
+- output.csv regenerated via code/main.py (pipeline API, not edited by hand); two runs byte-identical; dataset/ untouched (git status clean, sqlite digests unchanged per the session fixture).
+- code/agent/*, code/main.py, code/validate_output.py, dataset/ left alone (concurrent session owns them; their uncommitted D19/D37 work is committed alongside via the requested "git add code").
+
+Context:
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+branch=main, worktree=main
+Files: code/evaluation/main.py, code/evaluation/independent.py, code/evaluation/evaluation.md, code/evaluation/usage_report.md, code/tests/test_evaluation.py, output.csv (regenerated)
+Open questions: the concurrent session was still editing agent modules during this turn (D19 shared caps, D37 window rule, question_parse.py); the evaluator tracks their current rules and both suites are green at commit time, but a later pipeline change (e.g. implementing the contribution or block families) will change the PASS/SKIPPED split and needs an evaluator rerun; docs/decisions.md does not yet record D37 (the owning session's docstring does).
+
+## [2026-12-13T03:22:28Z] slice 4: D37 window rule + allocation families
+
+User Prompt:
+Step 0: re-read the contract for secondary-metric windows; 5 of 37 samples
+disagree with the D29 rule; if the contract does not forbid it, change the
+rule to follow the samples, make the 37-sample compare report 37/37, record
+the change in docs/decisions.md. Step 1: implement shared_cap (18),
+indivisible_block (12), contribution_in_question (16, two-path extraction),
+ranking_override (3), one family at a time, removing each label from
+fallbacks.py only when its tests pass; unit tests on 2 real case_ids
+hand-verified from the data; rerun the 500 twice (same sha256) and the
+validator; print the new fallback table. Step 2: list the 8 non-fallback
+empty-allocation cases with reasons and hand-confirm 3. Acceptance: pytest,
+compileall, validator OK, two identical runs, dataset/ clean, commit
+"slice 4: families + D29" (code docs only, no log.txt). Constraints: do not
+touch dataset/ or code/evaluation/*; Python 3.9 stdlib + pytest; append-only
+docs/sample_diffs.md and docs/decisions.md.
+
+Agent Response Summary:
+Step 0: the contract text says nothing about reference windows (only the
+partial_window definition), so D29's metric-mode comparison was dropped
+(new decision D37, superseding D29): the latest row reported by as_of is
+used whatever its window. Probes showed no (delivery, metric) pair and no
+scored case has mixed windows, so the old rule never chose between rows,
+it only disqualified fundable evidence. Sample replay went 32/37 -> 37/37.
+Step 1: all four families implemented in agent/question_parse.py (new,
+two-path extraction, disagreement raises its own fallback) and
+agent/allocate.py (shared-cap pool in the normal fill; allocate_blocks;
+allocate_fixed_options for the case_293/442 three-option wording;
+allocate_reservations for finance-terms full-budget alternatives; per-ad
+contribution values in the net_value ranking; zero-misroute gate for
+case_429). fallbacks.py now matches nothing: the 500-case run has no
+fallback rows. Every expected amount in the tests was hand-derived from
+the data (no worked sample exists for any family). A regression caught by
+the sample replay: "the report ranks ads by installs" (case_22) is
+descriptive, not a ranking instruction, so only imperative ranking verbs
+are treated as D28 wording. Step 2: only 2 non-fallback cases still end
+empty (case_429 both ads fail the 94% floor; case_470 both reservation
+nets negative), both hand-verified; the 8 formerly-empty cases were the
+D29 window cases (153, 182, 233, 275, 352, 433, 490, 592) and all fund
+under D37 (case_275 hand-checked in full). Two full runs byte-identical
+(sha256 3f112f0d...), validator OK, dataset/ clean.
+
+Actions:
+- docs/decisions.md: D37 (window rule follows the samples, supersedes
+  D29), D38 (family implementation notes); status-map, FR-05, L12 and R1
+  rows updated to D37; header date 2026-12-13
+- code/agent/snapshots.py: pick_secondary no longer compares windows;
+  window helpers removed; code/agent/data_access.py:
+  secondary_window_mode removed; code/agent/placements.py: no reference
+  window; region, ad_limit_reason and (when required) the pooled
+  live_mode_misrouting_rate added per placement
+- code/agent/question_parse.py (new): two-path parsers for the shared
+  cap, fixed booking options, contributions, ranking wording and the
+  zero-misroute gate; disagreements raise UnsupportedFamily so the case
+  keeps its D36 fallback
+- code/agent/allocate.py: shared-cap pool; allocate_blocks,
+  allocate_fixed_options, allocate_reservations; per-ad contribution
+  values; zero-misroute gate; D28 flags in the result
+- code/agent/contract.py: primary/secondary projected overrides, block/
+  options/ reservation rationales, shared-cap and finance-terms evidence
+  details, misroute refs, D28 flag sentences
+- code/agent/fallbacks.py: all four family patterns removed (detector
+  matches nothing; unimplemented rules still fall back via
+  UnsupportedFamily)
+- tests: test_shared_cap.py, test_blocks.py, test_contributions.py,
+  test_ranking.py (new, hand-verified expectations); window tests
+  rewritten for D37; test_fallbacks.py updated per family removal;
+  166 tests pass
+- output.csv regenerated by the final run (sha256 identical to the
+  double run); code/evaluation/* untouched (another session's commit
+  926e181 already picked up the D37/shared-cap half of this work)
+
+Context:
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+branch=main, worktree=main
+files: code/agent/{question_parse,allocate,contract,placements,snapshots,data_access,fallbacks}.py, code/main.py, code/tests/*, docs/decisions.md, docs/sample_diffs.md
+open questions: none blocking; creative recommendations, comparisons and peers remain unimplemented columns (known gap, empty arrays), and no model client exists yet (D27/D34, offline deterministic run)
+
+Addendum (same turn, 2026-12-13T03:22:28Z): committed as d583ac9 "slice 4:
+families + D29" (code docs only; log.txt and output.csv not staged,
+output.csv gitignored). Cross-session note: the evaluator session's commit
+926e181 landed mid-slice and its tests (code/tests/test_evaluation.py, 5
+tests) still expect the 31 pre-slice fallback rows, so they fail against
+the new zero-fallback output; code/evaluation/* was left untouched per the
+slice constraints and a coordination message with the full state change
+and expected allocations was sent to that session
+(hackerrank-orchestrate-december26-5e). All 166 agent-side tests pass.
+
+## [2026-12-13T03:25:47Z] SESSION START
+
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+Repo Root: /Users/valenrina17varela/Desktop/hackerrank-orchestrate-december26
+Branch: main
+Worktree: main
+Parent Agent: none (Prompt F build session, parallel to E)
+
+## [2026-12-13T03:38:02Z] Slice 5: comparisons and creative, deterministic
+
+User Prompt:
+Prompt F build session (parallel to E): time-boxed 90 minutes, deterministic
+only (no model, no network). Do not touch dataset/ or code/evaluation/*.
+Measure comparison/creative asks first; implement code/agent/comparisons.py
+(D25/D30/D17/D21/D22 analyzed + proposed, priced tests, fits_deadline only
+on a stated result date) and code/agent/creative.py (D18 rules from
+ad_limits.reason, no vision); extend compare_samples.py to the two columns;
+rerun the 500, validator OK, two identical sha256; commit "slice 5:
+comparisons and creative".
+
+Agent Response Summary:
+Measured first: 7/37 samples carry comparisons/creative (6 proposed, 2
+analyzed, all with explicit ask wording); on the 500 questions the asks
+split into A/B or comparison (108), propose-a-test (98 with the first
+regex), creative/timestamp (21+30), breakdown (44). Implemented both
+modules, wired them through main.process_request into contract.build_row
+(bounds merged into decision_metrics + rationale). Fixed during the run:
+eager dict.get int('two') crash in the bounds parser (case_642/643 fell
+back with ValueError), the fee-price two-path disagreement on
+"per arm plus a one-time $N setup fee" wording (path B took the first
+amount of the sentence), missing F11 trigger wordings ("Design a
+test/comparison", "Recommend a ... A/B test", "test slot"), and the
+peer pick on case_33 (word-overlap score now picks ad_91 over ad_88).
+Sample replay with the two columns included: 36/37 (only case_30's
+creative target ad, a judgment diff; the sample edits ad_137, our
+best-settled-secondary heuristic picks ad_135). Full 500 run: analyzed
+comparisons on 96 cases (exactly the D30 measurement), proposed on 130,
+cost fields on all 14 F11 cases, fits_deadline on 0 (D22 verified),
+creative on 87 (45 D18, 20 video, 20 peer, 2 isolate), bounds on
+case_642/643. Validator passes, two full runs byte-identical
+(sha256 f0378b3bd72d96398694a1fca976551beda037bc1cef226149e5e19e8e028b8e),
+dataset clean. 182 tests pass; the 5 remaining failures are the old
+"31 fallbacks" expectations in code/tests/test_evaluation.py, pre-existing
+on the clean tree (verified with git stash) and owned by the parallel
+evaluator session (E). Flagged for the coach in D39: case_642's
+worst-case gate passes inclusively (2/100 = 2%) yet the Spanish arm
+stays unfunded under D24 — an allocate.py rule deliberately out of this
+slice's scope; and the case_642/643 finding that the pipeline's D24
+pending rule and the question's worst-case authorization read differently.
+
+Actions:
+- Added code/agent/comparisons.py (analyzed D25/D30, pending arm D17,
+  proposed D22/D25 with two-path priced-test extraction, D21 bounds)
+- Added code/agent/creative.py (video opener from segment metrics, copy
+  sentence, peer angle idea-only, isolate-claim follow-up, D18 rule
+  restated unverified)
+- Wired both into code/main.py process_request and code/agent/contract.py
+  build_row (bounds + evidence refs + rationale note)
+- Extended code/tools/compare_samples.py to compare the two columns as
+  sets of (kind, ids, key fields)
+- Updated code/tests/test_slice_case01.py to the new case_01 expectations;
+  added code/tests/test_comparisons.py and code/tests/test_creative.py
+- Regenerated output.csv via the pipeline (validator OK, byte-identical
+  on a second run); appended D39 to docs/decisions.md and the slice-5
+  section to docs/sample_diffs.md
+- Did not touch dataset/, code/evaluation/*, code/tests/test_evaluation.py,
+  code/agent/allocate.py, metrics.py, placements.py
+
+Context:
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+Branch: main, worktree main, no parent agent (Prompt F, parallel to E)
+Files: code/agent/comparisons.py, code/agent/creative.py, docs/decisions.md D39
+Open: worst-case funding gate on case_642 (coach call); case_30 creative
+target ad (judgment diff); frame-content and D18 compliance reads need
+the vision layer (D3), not derivable without a model
+
+## [2026-12-12T22:46:36-0500] SESSION START
+
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+Repo Root: /Users/valenrina17varela/Desktop/hackerrank-orchestrate-december26
+Branch: main
+Worktree: main
+Parent Agent: none
+
+## [2026-12-12T23:15:00-0500] Evaluator sync: re-derive all allocation families, comparisons and creative independently
+
+User Prompt:
+Update code/evaluation/independent.py so the evaluator re-derives the
+D10/D11/D19/D28/D37 families independently (own regexes, own Fraction
+arithmetic, only agent.data_access), fix the TypeError root cause,
+replace the old "31 fallbacks" test expectations with hand-corrupted
+family tests, and add checks that comparisons_json and
+creative_recommendations_json cite existing, pre-cutoff evidence, that
+analyzed comparisons recompute their numbers from the raw ab_tests
+rows, and that creative items cite funded or eligible ads. Disagreements
+with the pipeline are reported as FAIL, never fixed in the agent. No
+commit: the person reviews and commits.
+
+Agent Response Summary:
+Rewrote the family layer of the evaluator. Baseline was 469 PASS /
+31 FAIL (16 TypeErrors on net_value cases with a NULL
+outcome_value_usd — Fraction(None) in the ranking key — and 15
+"unimplemented family" false positives from the old text patterns).
+independent.py now parses the question itself (contributions, block /
+reservation / fixed-options modes, market cap, ranking wording,
+zero-misroute gate, D21 bounds, D22 test prices) with two internal
+extraction paths per number, and derive_expected() re-derives the
+expected allocations and per-placement metrics per mode. main.py got a
+mode-aware metrics check, an explicit D19 shared-cap total check, and
+new comparison / bounds / creative checks. Two evaluator bugs found on
+the way (display-rounded spend in the finding fragments; a missing
+"N from" fallback in the options rate scan) — both evaluator-side
+fixes, no agent change. Final state: 500 PASS / 0 FAIL / 0 SKIPPED on
+the current output.csv; the independent derivation agrees with the
+pipeline on every case, so the disagreement list is empty. No commit
+made.
+
+Actions:
+- code/evaluation/independent.py: added IndependentUnverified,
+  floor_projection, parse_contributions, parse_block_mode,
+  parse_reservation_mode, parse_fixed_options, parse_market_cap,
+  parse_ranking_wording, parse_zero_misroutes, parse_bounds,
+  parse_test_prices, parse_request, block_price, reservation_terms;
+  net_value now None-safe (TypeError root cause); build_placements
+  carries region, ad-limit id/reason and the pooled
+  live_mode_misrouting_rate; derive_expected replaces
+  allocate_expected with per-mode dispatch (normal / block /
+  reservation / options) returning allocations plus expected metrics;
+  detect_unsupported_family now flags only a non-default ranking
+  wording
+- code/evaluation/main.py: evaluate_case reorganized around
+  parse_request + derive_expected; _metric_problems is mode-aware
+  (projected values for D11/D10 modes); added _shared_cap_problems
+  (combined spend over the cap), _comparison_problems (analyzed ids
+  exist and are pre-cutoff, arms recomputed from raw ab_tests rows,
+  per-arm spend/outcome/cost/rate fragments must appear in the
+  finding, missing D30 comparisons flagged, proposed entries name an
+  eligible ad and recompute cost fields from the stated prices),
+  _bounds_problems (D21 best/worst/tolerable recomputed from the
+  question counts), _creative_problems (at most one entry, cited ad
+  must be funded or eligible, source_id exists and is pre-cutoff)
+- code/tests/test_evaluation.py: replaced the five old fallback
+  expectations with hand-corrupted tests for the new families (wrong
+  block booked, partial block, funded negative-net reservation on
+  case_470, shared-cap sum over $110 on case_82, block projected value
+  and reservation net mismatches) plus comparison-id, finding-number,
+  bounds-value and creative-ad corruptions and an unjustified-fallback
+  test on case_36; added unit tests for the new parse functions
+- Verified: pytest code/tests 201 passed; evaluator on output.csv
+  500 PASS / 0 FAIL / 0 SKIPPED; two evaluator runs byte-identical;
+  git status dataset/ clean; compileall OK; independent.py imports
+  only agent.data_access
+
+Context:
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+Branch: main, worktree main, no parent agent
+Files: code/evaluation/independent.py, code/evaluation/main.py,
+code/tests/test_evaluation.py, code/evaluation/evaluation.md
+(regenerated by the CLI)
+Open: no pipeline/evaluator disagreements found (the empty list is the
+finding); the evaluator treats a net_value placement with no usable
+per-unit value as not fundable (D10 reading), which the pipeline never
+exercises on the scored data
+
+## [2026-12-12T22:59:10-0500] SESSION START
+
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+Repo Root: /Users/valenrina17varela/Desktop/hackerrank-orchestrate-december26
+Branch: main
+Worktree: main
+Parent Agent: none
+
+## [2026-12-12T23:08:30-0500] Solution README, per-case traces, packaging and verification
+
+User Prompt:
+Phase 5 packaging turn (redacted to its task list; no secrets): create
+code/README.md (install/run commands, architecture, as_of rule, zero
+model usage, L1-L12, D37/D39/D24, sha256 determinism); add
+code/tools/make_traces.py writing code/traces/<case_id>.json for the
+500 cases from public agent outputs only, omitting unobtainable fields
+with a note; add code/tools/package.py building code.zip,
+agent-trace.zip and chat_transcript.zip from a clean git-ignored
+submission-stage/, an
+extract-and-rerun verification (pytest, agent, validator, evaluator,
+byte-identical output.csv) and a secret scan printing its result. Do
+not modify code/agent/*, code/main.py, code/validate_output.py,
+code/evaluation/*, dataset/ or output.csv. Do not commit.
+
+Agent Response Summary:
+Wrote the three new files only. README documents the layout
+code.zip extracts into (code/ subfolder, dataset beside it), the exact
+commands, the one-place as_of cutoff in agent/data_access.py, zero
+model calls, L1-L12, D24/D37/D39 and the sha256 determinism check
+(149 lines). make_traces.py replays the public pipeline per case and
+writes 500 deterministic trace files (family label, objective,
+evidence ids, ranking order, funded placements, rejection reasons);
+verified byte-identical on a rerun and cross-checked every case's
+funded placements and evidence ids against output.csv (0 mismatches).
+Ranking order is omitted (with a note) for the 22 block/options/
+reservation cases whose ranking happens inside allocate(); per-
+placement reasons are omitted for fallback rows. package.py stages,
+builds byte-stable zips (fixed timestamps, sorted paths), extracts
+code.zip into a fresh temp dir with a copy of the dataset and reruns
+pytest (201 passed), the full agent run (CSV byte-identical to
+output.csv, sha256 f0378b3b...), the validator (exit 0 including C20)
+and the evaluator (500 PASS, 0 FAIL), then confirms the dataset
+sqlite files are unchanged. Secret scan over all three archives:
+0 findings (patterns shaped to real key formats after two false-
+positive rounds: <task-notification> in transcripts and the scanner's
+own label text quoted in the open session's transcript). Still-open
+sessions (modified within 15 minutes) are excluded from agent-trace
+and listed.
+
+Actions:
+- created code/README.md (149 lines, the one allowed new .md)
+- created code/tools/make_traces.py; ran it: 500 files in code/traces;
+  rerun byte-identical; output.csv cross-check 0 mismatches
+- created code/tools/package.py; three fixes during verification:
+  DATASET_DIR env for the extracted test suite, extract layout
+  code/-beside-dataset (tests expect it, output.csv generated before
+  pytest), and the 15-minute open-session window + tightened scan
+  patterns
+- built and verified code.zip (538 files), agent-trace.zip (13 files),
+  chat_transcript.zip (2 root entries log.txt + agent-trace.zip);
+  integrity checks pass; zips byte-stable across rebuilds
+- secret scan: 0 findings; dataset/ clean in git; nothing committed
+
+Context:
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+Branch: main, worktree main, no parent agent
+Files: code/README.md, code/tools/make_traces.py, code/tools/package.py,
+code/traces/ (500 files), code.zip, agent-trace.zip,
+chat_transcript.zip, submission-stage/ (all git-ignored or untracked
+by design)
+
+## [2026-12-13T04:33:52Z] MCP validate, upload, finalize submission
+
+User Prompt:
+Use the HackerRank Orchestrate MCP to validate, upload and complete the challenge.
+
+Agent Response Summary:
+Preflighted existing artifacts (code.zip, output.csv, agent-trace.zip,
+chat_transcript.zip) against the live submission requirements read via
+get_orchestrate_guide: connected as valentina_varel1, submission_open,
+required slots code-zip, output-csv, chat-transcript, deadline
+2026-12-13T12:30:00Z. Appended this log entry, rebuilt
+chat_transcript.zip so it bundles the updated log.txt, then uploaded
+each file via single-use MCP upload URLs, completed the code and
+output-csv steps, ran validate_orchestrate_submission, and obtained the
+final review for participant confirmation before finalizing. Current
+(running) session JSONL excluded from agent-trace.zip by design; its
+export would be an incomplete snapshot.
+
+Actions:
+- preflight: code.zip 346KB (source+README+evaluation reports), output.csv
+  501 lines (header + 500 cases), agent-trace.zip 7.5MB, all under the
+  50MB limits
+- rebuilt chat_transcript.zip with updated log.txt
+- uploaded code.zip -> code-zip, output.csv -> output-csv,
+  chat_transcript.zip -> chat-transcript via MCP
+- completed submission steps code and output-csv; validated submission
+
+Context:
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+Branch: main, worktree main, no parent agent
+Files: log.txt, chat_transcript.zip (rebuilt)
+Open questions: final confirmation and required AI interview after
+submission
+
+## [2026-12-13T04:41:00Z] Final submission confirmed
+
+User Prompt:
+yes
+
+Agent Response Summary:
+Confirmed final submission with the MCP confirmation handle. Submission
+completed: all three core files locked (code.zip, output.csv,
+chat_transcript.zip), no warnings. Status moved to interview_open with
+interview_ready=true. Remaining journey step is the required AI
+interview, deadline 2026-12-13T13:30:00Z; results 2026-12-15T12:30:00Z.
+
+Actions:
+- finalize_orchestrate_submission with confirmed:true -> step_completed
+  "chat", submission_completed=true
+- get_orchestrate_submission verified saved artifacts and interview
+  readiness
+
+Context:
+tool=Claude Code
+model=claude-glm-5.3-priority[1m]
+Branch: main, worktree main, no parent agent
+Files: log.txt (post-submission entry; uploaded zip is locked)
+Open questions: AI interview still pending

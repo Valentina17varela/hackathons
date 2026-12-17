@@ -1,7 +1,5 @@
-# Submission artifacts (kept out of version control per SUBMISSION.md)
-/log.txt
+# Submission archives (kept out of version control per SUBMISSION.md)
 /code.zip
-/output.csv
 /chat_transcript.zip
 /agent-trace*
 /submission-stage/
